@@ -90,7 +90,7 @@ export default function StoryExperience({ data, onClose }: Props) {
       <div className="story-stage" data-layout={layout} onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (touchStart.current === null) return; const delta = event.changedTouches[0].clientX - touchStart.current; if (Math.abs(delta) > 45) delta < 0 ? next() : previous(); touchStart.current = null; }}>
         <div className={`story-art theme-${theme}`}>
           <div className="story-kicker">{slide.kicker}</div>
-          <div className="story-copy"><small>{slide.eyebrow}</small><h2>{slide.title.split(/(<em>.*?<\\/em>)/g).map((part, partIndex) => part.startsWith("<em>") ? <em key={partIndex}>{part.slice(4, -5)}</em> : part)}</h2><div className="story-metric">{slide.metric}</div><p>{slide.description}</p></div>
+          <div className="story-copy"><small>{slide.eyebrow}</small><h2>{slide.title.split(/(<em>.*?<\/em>)/g).map((part, partIndex) => part.startsWith("<em>") ? <em key={partIndex}>{part.slice(4, -5)}</em> : part)}</h2><div className="story-metric">{slide.metric}</div><p>{slide.description}</p></div>
           <div className="story-footer"><span>VERCEL WRAPPED · {data.year}</span><span>{String(index + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</span></div>
         </div>
       </div>
