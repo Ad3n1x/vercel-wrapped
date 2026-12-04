@@ -112,6 +112,26 @@ export async function GET(request: NextRequest) {
     deployments: counts.get(project.name) || 0,
   })).sort((a: { deployments: number }, b: { deployments: number }) => b.deployments - a.deployments);
 
+
+  const monthlyCounts = Array.from({ length: 12 }, (_, month) => ({
+    month: new Date(Date.UTC(year, month, 1)).toLocaleString("en", { month: "long", timeZone: "UTC" }),
+    deployments: 0,
+  }));
+  const activeDates = new Set<string>();
+  for (const deployment of deployments) {
+    if (!deployment.createdAt) continue;
+    const date = new Date(deployment.createdAt);
+    if (date.getUTCFullYear() !== year) continue;
+    monthlyCounts[date.getUTCMonth()].deployments += 1;
+    activeDates.add(date.toISOString().slice(0, 10));
+  }
+  const busiest = monthlyCounts.reduce((best, item) => item.deployments > best.deployments ? item : best, monthlyCounts[0]);
+  const rhythm = {
+    activeDays: activeDates.size,
+    activeMonths: monthlyCounts.filter((item) => item.deployments > 0).length,
+    busiestMonth: busiest.deployments > 0 ? busiest.month : "",
+  };
+
   const ready = deployments.filter((item) => item.readyState === "READY" || item.state === "READY").length;
   const failed = deployments.filter((item) => item.readyState === "ERROR" || item.state === "ERROR").length;
   const production = deployments.filter((item) => item.target === "production").length;
@@ -132,5 +152,7 @@ export async function GET(request: NextRequest) {
     },
     projects: projectRows,
     topProject: projectRows[0]?.name || "",
+    monthlyActivity: monthlyCounts,
+    rhythm,
   });
 }
