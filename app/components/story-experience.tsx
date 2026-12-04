@@ -215,8 +215,8 @@ export default function StoryExperience({ data, onClose }: Props) {
   return <div className="story-overlay" role="dialog" aria-modal="true" aria-label="Vercel Wrapped story and layout studio">
     <div className="story-main">
       <div className="story-topbar"><span>VERCEL WRAPPED / {data.year}</span><button className="story-close" onClick={onClose}>Open dashboard ↗</button></div>
-      <div className="story-stage" data-layout={layout} style={{ aspectRatio: `${exportWidth} / ${exportHeight}` }} onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (touchStart.current === null) return; const delta = event.changedTouches[0].clientX - touchStart.current; if (Math.abs(delta) > 45) delta < 0 ? next() : previous(); touchStart.current = null; }}>
-        <div className={`story-art theme-${theme}`}>
+      <div className="story-stage" data-layout={layout} data-design={cardStyle} style={{ aspectRatio: `${exportWidth} / ${exportHeight}`, width: `min(100%, calc(var(--stage-max-height) * ${exportWidth} / ${exportHeight}))` }} onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (touchStart.current === null) return; const delta = event.changedTouches[0].clientX - touchStart.current; if (Math.abs(delta) > 45) delta < 0 ? next() : previous(); touchStart.current = null; }}>
+        <div className={`story-art theme-${theme} card-${cardStyle}`}>
           <div className="story-kicker">{slide.kicker}</div>
           <div className="story-copy"><small>{slide.eyebrow}</small><h2>{slide.title.split(/(<em>.*?<\/em>)/g).map((part, partIndex) => part.startsWith("<em>") ? <em key={partIndex}>{part.slice(4, -5)}</em> : part)}</h2><div className="story-metric">{slide.metric}</div><p>{slide.description}</p></div>
           <div className="story-footer"><span>VERCEL WRAPPED · {data.year}</span><span>{String(index + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</span></div>
@@ -225,7 +225,7 @@ export default function StoryExperience({ data, onClose }: Props) {
       <div className="story-nav"><button onClick={previous} disabled={index === 0}>← Back</button><div className="story-progress" aria-label={`Story ${index + 1} of ${slides.length}`}>{slides.map((_, i) => <span key={i} className={i === index ? "active" : i < index ? "done" : ""} />)}</div><button onClick={next} disabled={index === slides.length - 1}>Next →</button></div>
     </div>
     <aside className="story-studio">
-      <div className="studio-heading"><span className="studio-overline">YOUR EXPORT WORKSPACE</span><h3>Make it yours.</h3><p>Choose a size, style and file type. The preview updates as you go.</p></div>
+      <div className="studio-heading"><span className="studio-overline">YOUR EXPORT WORKSPACE</span><h3>Make it yours.</h3><p>Preview every design live, then export at the exact size you choose.</p></div>
       <div className="studio-field"><label>1. CANVAS SIZE</label><div className="studio-options studio-presets">{(Object.keys(layoutLabel) as Layout[]).map((key) => <button key={key} className={layout === key ? "selected" : ""} onClick={() => chooseLayout(key)}>{layoutLabel[key]}</button>)}</div>
       {layout === "custom" && <div className="custom-size"><label>WIDTH <input type="number" min="100" max="6000" value={customWidth} onChange={(event) => setCustomWidth(Math.max(100, Math.min(6000, Number(event.target.value) || 100)))} /></label><span>×</span><label>HEIGHT <input type="number" min="100" max="6000" value={customHeight} onChange={(event) => setCustomHeight(Math.max(100, Math.min(6000, Number(event.target.value) || 100)))} /></label></div>}
       <div className="studio-dimensions">{exportWidth} × {exportHeight} px <span>· { (exportWidth / exportHeight).toFixed(2) }:1 ratio</span></div></div>
