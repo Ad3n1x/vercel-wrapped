@@ -35,7 +35,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [integrationRequired, setIntegrationRequired] = useState(false);
-  const [storyOpen, setStoryOpen] = useState(false);
+  const [view, setView] = useState<"stories" | "dashboard">("stories");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -115,9 +115,8 @@ export default function Home() {
           </div>
         </section>
       ) : (
-        <section className="dashboard">
-          <div className="experience-toolbar"><div><span>YOUR RECAP, YOUR FORMAT</span><p>Explore your year as a story or create a share card.</p></div><button className="story-launch" onClick={() => setStoryOpen(true)}>Open story experience <span>↗</span></button></div>
-          {storyOpen && <StoryExperience data={data} onClose={() => setStoryOpen(false)} />}
+        {view === "stories" ? <StoryExperience data={data} onClose={() => setView("dashboard")} /> : <section className="dashboard">
+          <div className="experience-toolbar"><div><span>YOUR VERCEL RECAP</span><p>You are viewing the detailed dashboard.</p></div><button className="story-launch" onClick={() => setView("stories")}>Back to stories <span>↗</span></button></div>
           <div className="eyebrow"><b /> YOUR VERCEL WRAPPED · {year}</div>
           <div className="profile">
             {data.user.avatar && <img src={data.user.avatar} alt="" />}
@@ -196,7 +195,7 @@ export default function Home() {
 
           <div className="closing-card"><span>THAT'S A WRAP.</span><h2>Keep building.<br /><em>The next chapter is yours.</em></h2><button onClick={() => window.print()}>Save your Wrapped ↗</button></div>
           <p className="foot">Made for the people who ship. <button onClick={() => window.print()}>Print recap ↗</button></p>
-        </section>
+        </section>}
       )}
       <footer><span>VERCEL WRAPPED</span><span>INDEPENDENT COMMUNITY PROJECT · NOT AFFILIATED WITH VERCEL</span></footer>
     </main>
