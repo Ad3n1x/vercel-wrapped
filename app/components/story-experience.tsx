@@ -116,7 +116,7 @@ export default function StoryExperience({ data, onClose }: Props) {
     const item = slides[targetIndex];
     const width = exportWidth, height = exportHeight;
     const unit = Math.min(width, height);
-    const margin = width * .085;
+    const margin = Math.min(width * .085, unit * .085);
     const colors: Record<Theme, { bg: string; panel: string; accent: string; muted: string }> = {
       lime: { bg: "#10150f", panel: "#1b2418", accent: "#c5f467", muted: "#aab49e" },
       violet: { bg: "#171321", panel: "#252035", accent: "#b8a2ff", muted: "#b9b0cc" },
@@ -139,7 +139,7 @@ export default function StoryExperience({ data, onClose }: Props) {
       return lines.slice(0, 3);
     };
     const titleLines = wrap(title, maxChars);
-    const descriptionLines = wrap(item.description, Math.max(24, Math.floor((width * .82) / (unit * .018))));
+    const descriptionLines = wrap(item.description, cardStyle === "bento" ? 30 : Math.max(24, Math.floor((width * .82) / (unit * .018))));
     const text = (value: string, x: number, y: number, size: number, fill: string, weight = 500, anchor = "start") =>
       \`<text x="\${x}" y="\${y}" fill="\${fill}" font-family="Arial,sans-serif" font-size="\${size}" font-weight="\${weight}" text-anchor="\${anchor}">\${escapeXml(value)}</text>\`;
     const titleMarkup = (x: number, y: number, size: number, fill = "#ffffff", lineGap = size * 1.08) =>
