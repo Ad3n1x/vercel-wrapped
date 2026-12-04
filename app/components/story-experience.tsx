@@ -240,6 +240,8 @@ export default function StoryExperience({ data, onClose }: Props) {
       // Export styling is scoped to the cloned canvas so viewport media queries
       // for a phone/tablet cannot shrink the actual 1080px+ downloadable file.
       const exportStyle = document.createElement("style");
+      const isWideExport = exportWidth / exportHeight >= 1.3;
+      const wideScale = Math.max(0.78, Math.min(1.12, Math.min(exportWidth / 1920, exportHeight / 1080)));
       exportStyle.textContent = `
         .story-stage.story-stage-export{container-type:size!important;box-sizing:border-box!important}
         .story-stage.story-stage-export .story-art{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;box-sizing:border-box!important;gap:clamp(8px,1.5cqh,20px)!important;padding:8%!important}
@@ -270,6 +272,35 @@ export default function StoryExperience({ data, onClose }: Props) {
         .story-stage.story-stage-export .story-art.card-poster.has-summary .summary-metric small{font-size:clamp(6px,.58cqh,10px)!important}
         .story-stage.story-stage-export .story-art.card-poster.has-summary .summary-metric strong{font-size:clamp(11px,1.45cqh,24px)!important}
       `;
+      if (isWideExport) {
+        const px = (value: number) => `${Math.round(value * wideScale)}px`;
+        exportStyle.textContent += `
+          .story-stage.story-stage-export .story-art{padding:5.5%!important;gap:${px(22)}!important;justify-content:space-between!important}
+          .story-stage.story-stage-export .story-kicker{font-size:${px(17)}!important;line-height:1.25!important;letter-spacing:.12em!important}
+          .story-stage.story-stage-export .story-copy{gap:${px(20)}!important;width:100%!important;max-width:100%!important}
+          .story-stage.story-stage-export .story-copy small{font-size:${px(19)}!important;line-height:1.3!important;letter-spacing:.1em!important}
+          .story-stage.story-stage-export .story-copy h2{font-size:${px(82)}!important;line-height:1.02!important;max-width:100%!important;letter-spacing:-.045em!important}
+          .story-stage.story-stage-export .story-metric{font-size:${px(142)}!important;line-height:.98!important;letter-spacing:-.055em!important}
+          .story-stage.story-stage-export .story-copy p{font-size:${px(24)}!important;line-height:1.45!important;max-width:62ch!important}
+          .story-stage.story-stage-export .story-footer{font-size:${px(15)}!important;line-height:1.3!important;letter-spacing:.08em!important}
+          .story-stage.story-stage-export .story-art.has-summary{padding:5%!important;gap:${px(17)}!important;justify-content:flex-start!important}
+          .story-stage.story-stage-export .story-art.has-summary .story-kicker{margin:0!important}
+          .story-stage.story-stage-export .story-art.has-summary .story-copy{padding:0!important;gap:${px(10)}!important;flex:0 0 auto!important}
+          .story-stage.story-stage-export .story-art.has-summary .story-copy small{font-size:${px(17)}!important}
+          .story-stage.story-stage-export .story-art.has-summary .story-copy h2{font-size:${px(66)}!important;line-height:1.02!important}
+          .story-stage.story-stage-export .story-art.has-summary .story-metric{font-size:${px(88)}!important;line-height:1!important}
+          .story-stage.story-stage-export .summary-metrics{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;gap:${px(12)}!important;margin:0!important}
+          .story-stage.story-stage-export .summary-metric{padding:${px(16)}!important;gap:${px(8)}!important;border-radius:${px(14)}!important}
+          .story-stage.story-stage-export .summary-metric small{font-size:${px(16)}!important;line-height:1.25!important;letter-spacing:.08em!important}
+          .story-stage.story-stage-export .summary-metric strong{font-size:${px(35)}!important;line-height:1.08!important}
+          .story-stage.story-stage-export .summary-note{font-size:${px(18)}!important;line-height:1.35!important;max-width:100%!important;margin:0!important}
+          .story-stage.story-stage-export .story-art.has-summary .story-footer{margin:0!important}
+          .story-stage.story-stage-export .story-art.card-poster.has-summary .story-copy{padding:0!important}
+          .story-stage.story-stage-export .story-art.card-poster.has-summary .summary-metrics{margin:0!important}
+          .story-stage.story-stage-export .story-art.card-poster.has-summary .story-footer{margin:0!important}
+          .story-stage.story-stage-export .story-art.card-poster.has-summary .summary-note{margin:0!important}
+        `;
+      }
       document.head.appendChild(exportStyle);
       Object.assign(exportRoot.style, {
         position: "fixed",
