@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
-import { useState as useStoryState } from "react";
 import StoryExperience from "./components/story-experience";
 
 type Summary = {
