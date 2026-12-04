@@ -115,7 +115,7 @@ export default function Home() {
           </div>
         </section>
       ) : (
-        {view === "stories" ? <StoryExperience data={data} onClose={() => setView("dashboard")} /> : <section className="dashboard">
+        view === "stories" ? <StoryExperience data={data} onClose={() => setView("dashboard")} /> : <section className="dashboard">
           <div className="experience-toolbar"><div><span>YOUR VERCEL RECAP</span><p>You are viewing the detailed dashboard.</p></div><button className="story-launch" onClick={() => setView("stories")}>Back to stories <span>↗</span></button></div>
           <div className="eyebrow"><b /> YOUR VERCEL WRAPPED · {year}</div>
           <div className="profile">
@@ -195,7 +195,7 @@ export default function Home() {
 
           <div className="closing-card"><span>THAT'S A WRAP.</span><h2>Keep building.<br /><em>The next chapter is yours.</em></h2><button onClick={() => window.print()}>Save your Wrapped ↗</button></div>
           <p className="foot">Made for the people who ship. <button onClick={() => window.print()}>Print recap ↗</button></p>
-        </section>}
+        </section>
       )}
       <footer><span>VERCEL WRAPPED</span><span>INDEPENDENT COMMUNITY PROJECT · NOT AFFILIATED WITH VERCEL</span></footer>
     </main>
