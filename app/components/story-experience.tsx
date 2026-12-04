@@ -141,43 +141,43 @@ export default function StoryExperience({ data, onClose }: Props) {
     const titleLines = wrap(title, maxChars);
     const descriptionLines = wrap(item.description, cardStyle === "bento" ? 30 : Math.max(24, Math.floor((width * .82) / (unit * .018))));
     const text = (value: string, x: number, y: number, size: number, fill: string, weight = 500, anchor = "start") =>
-      \`<text x="\${x}" y="\${y}" fill="\${fill}" font-family="Arial,sans-serif" font-size="\${size}" font-weight="\${weight}" text-anchor="\${anchor}">\${escapeXml(value)}</text>\`;
+      `<text x="${x}" y="${y}" fill="${fill}" font-family="Arial,sans-serif" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}">${escapeXml(value)}</text>`;
     const titleMarkup = (x: number, y: number, size: number, fill = "#ffffff", lineGap = size * 1.08) =>
       titleLines.map((line, i) => text(line, x, y + i * lineGap, size, fill, 700)).join("");
     const descMarkup = (x: number, y: number, size: number) =>
       descriptionLines.map((line, i) => text(line, x, y + i * size * 1.5, size, c.muted)).join("");
     const top = text(item.kicker, margin, height * .09, unit * .018, c.accent, 700);
-    const bottom = \`\${text("VERCEL WRAPPED · " + data.year, margin, height * .94, unit * .014, c.muted, 600)}\${text(String(targetIndex + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0"), width - margin, height * .94, unit * .014, c.accent, 600, "end")}\`;
+    const bottom = `${text("VERCEL WRAPPED · " + data.year, margin, height * .94, unit * .014, c.muted, 600)}${text(String(targetIndex + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0"), width - margin, height * .94, unit * .014, c.accent, 600, "end")}`;
     let body = "";
     if (cardStyle === "og") {
-      body = \`<rect x="\${margin*.7}" y="\${height*.2}" width="\${width-margin*1.4}" height="\${height*.64}" rx="\${unit*.035}" fill="\${c.panel}" stroke="#ffffff" stroke-opacity=".09"/>\` +
+      body = `<rect x="${margin*.7}" y="${height*.2}" width="${width-margin*1.4}" height="${height*.64}" rx="${unit*.035}" fill="${c.panel}" stroke="#ffffff" stroke-opacity=".09"/>` +
         text(item.eyebrow, margin*1.25, height*.31, unit*.018, c.muted, 700) +
         titleMarkup(margin*1.25, height*.40, unit*.052, "#ffffff", unit*.061) +
         text(item.metric, margin*1.25, height*.68, unit*.13, c.accent, 800) +
         descMarkup(margin*1.25, height*.76, unit*.016);
     } else if (cardStyle === "bento") {
-      body = \`<rect x="\${margin*.7}" y="\${height*.19}" width="\${width-margin*1.4}" height="\${height*.65}" rx="\${unit*.03}" fill="\${c.panel}"/>\` +
-        \`<rect x="\${margin*.7}" y="\${height*.19}" width="\${(width-margin*1.4)*.58}" height="\${height*.65}" rx="\${unit*.03}" fill="\${c.accent}" fill-opacity=".09"/>\` +
+      body = `<rect x="${margin*.7}" y="${height*.19}" width="${width-margin*1.4}" height="${height*.65}" rx="${unit*.03}" fill="${c.panel}"/>` +
+        `<rect x="${margin*.7}" y="${height*.19}" width="${(width-margin*1.4)*.58}" height="${height*.65}" rx="${unit*.03}" fill="${c.accent}" fill-opacity=".09"/>` +
         text(item.eyebrow, margin*1.2, height*.29, unit*.016, c.muted, 700) +
         titleMarkup(margin*1.2, height*.39, unit*.045, "#ffffff", unit*.052) +
         text(item.metric, margin*1.2, height*.67, unit*.12, c.accent, 800) +
-        \`<line x1="\${width*.69}" y1="\${height*.27}" x2="\${width*.69}" y2="\${height*.75}" stroke="#ffffff" stroke-opacity=".12"/>\` +
+        `<line x1="${width*.69}" y1="${height*.27}" x2="${width*.69}" y2="${height*.75}" stroke="#ffffff" stroke-opacity=".12"/>` +
         descMarkup(width*.73, height*.39, unit*.016);
     } else if (cardStyle === "headline") {
-      body = \`<circle cx="\${width*.84}" cy="\${height*.34}" r="\${unit*.25}" fill="\${c.accent}" opacity=".08"/>\` +
+      body = `<circle cx="${width*.84}" cy="${height*.34}" r="${unit*.25}" fill="${c.accent}" opacity=".08"/>` +
         text(item.eyebrow, margin, height*.28, unit*.018, c.muted, 700) +
         titleMarkup(margin, height*.40, unit*.065, "#ffffff", unit*.073) +
         text(item.metric, margin, height*.70, unit*.16, c.accent, 800) +
         descMarkup(margin, height*.79, unit*.016);
     } else {
-      body = \`<rect x="0" y="\${height*.61}" width="\${width}" height="\${height*.39}" fill="\${c.accent}"/>\` +
-        \`<circle cx="\${width*.83}" cy="\${height*.22}" r="\${unit*.34}" fill="\${c.accent}" opacity=".11"/>\` +
+      body = `<rect x="0" y="${height*.61}" width="${width}" height="${height*.39}" fill="${c.accent}"/>` +
+        `<circle cx="${width*.83}" cy="${height*.22}" r="${unit*.34}" fill="${c.accent}" opacity=".11"/>` +
         text(item.eyebrow, margin, height*.25, unit*.018, c.accent, 700) +
         titleMarkup(margin, height*.38, unit*.061, "#ffffff", unit*.068) +
         text(item.metric, margin, height*.75, unit*.15, c.bg, 800) +
         descriptionLines.map((line, i) => text(line, margin, height*.83 + i*unit*.021, unit*.016, c.bg, 600)).join("");
     }
-    const svg = \`<svg xmlns="http://www.w3.org/2000/svg" width="\${width}" height="\${height}" viewBox="0 0 \${width} \${height}"><rect width="100%" height="100%" fill="\${c.bg}"/><circle cx="\${width*.86}" cy="\${height*.13}" r="\${unit*.34}" fill="\${c.accent}" opacity=".055"/>\${top}\${body}\${bottom}</svg>\`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${c.bg}"/><circle cx="${width*.86}" cy="${height*.13}" r="${unit*.34}" fill="${c.accent}" opacity=".055"/>${top}${body}${bottom}</svg>`;
     saveArtwork(svg, "vercel-wrapped-" + data.year + "-" + cardStyle + "-" + layout + "-" + String(targetIndex + 1).padStart(2, "0"));
   };
 
