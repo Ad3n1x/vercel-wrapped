@@ -17,14 +17,23 @@ const authErrors: Record<string, string> = {
   oauth_validation: "Vercel identity validation failed. Please try again.",
 };
 
+const integrationErrors: Record<string, string> = {
+  configuration: "Marketplace Integration credentials are missing. Check the Vercel project environment variables.",
+  state: "The installation request could not be verified. Start the connection again.",
+  exchange: "Vercel could not complete the Integration installation. Try again.",
+  cancelled: "The Integration installation was cancelled.",
+};
+
 export default function Home() {
   const [data, setData] = useState<Summary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [integrationRequired, setIntegrationRequired] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const code = params.get("error");
+    const integrationError = params.get("integration_error");
     if (code) {
       const baseMessage = authErrors[code] || "Something went wrong. Please try again.";
       if (code === "oauth_provider") {
@@ -35,16 +44,23 @@ export default function Home() {
       } else {
         setError(baseMessage);
       }
+    } else if (integrationError) {
+      setError(integrationErrors[integrationError] || "The Vercel Integration could not be connected.");
     }
 
     fetch("/api/wrapped")
       .then(async (response) => {
+        const json = await response.json().catch(() => ({}));
         if (response.status === 401) return;
-        const json = await response.json();
+        if (response.status === 403 && json.integrationRequired) {
+          setIntegrationRequired(true);
+          setError("");
+          return;
+        }
         if (!response.ok) throw new Error(json.error || "Could not load your Wrapped.");
         setData(json);
+        setIntegrationRequired(false);
         setError("");
-        // A successful authenticated response takes precedence over any stale OAuth error in the URL.
         if (window.location.search) {
           window.history.replaceState(null, "", window.location.pathname);
         }
@@ -54,6 +70,7 @@ export default function Home() {
   }, []);
 
   const login = () => { window.location.href = "/api/auth/login"; };
+  const connectIntegration = () => { window.location.href = "/api/integrations/vercel/install"; };
   const year = data?.year || new Date().getFullYear();
 
   return (
@@ -66,12 +83,25 @@ export default function Home() {
       {!data ? (
         <section className="hero">
           <div className="eyebrow"><b /> THE DEVELOPER RECAP YOU DIDN'T KNOW YOU NEEDED</div>
-          <h1>Your year<br />in <em>deployments.</em></h1>
-          <p className="lead">A personal highlight reel of everything you shipped on Vercel. Projects, deployments, momentum — all in one place.</p>
-          <div className="actions">
-            <button onClick={login} className="primary">Continue with Vercel <span>↗</span></button>
-            <span className="secure">↳ Secure Vercel sign-in · Read-only access</span>
-          </div>
+          {integrationRequired ? (
+            <>
+              <h1>One last<br /><em>connection.</em></h1>
+              <p className="lead">Your Vercel identity is connected. Install Vercel Wrapped to grant read-only access to your projects and deployment history.</p>
+              <div className="actions">
+                <button onClick={connectIntegration} className="primary">Connect Vercel Wrapped <span>↗</span></button>
+                <span className="secure">↳ Read-only access · You can revoke access at any time</span>
+              </div>
+            </>
+          ) : (
+            <>
+              <h1>Your year<br />in <em>deployments.</em></h1>
+              <p className="lead">A personal highlight reel of everything you shipped on Vercel. Projects, deployments, momentum — all in one place.</p>
+              <div className="actions">
+                <button onClick={login} className="primary">Continue with Vercel <span>↗</span></button>
+                <span className="secure">↳ Secure Vercel sign-in · Read-only access</span>
+              </div>
+            </>
+          )}
           {error && <p className="error" role="alert">{error}</p>}
           <div className="preview">
             <div className="previewtop"><span>YOUR RECAP PREVIEW</span><span>{year} / EDITION 01</span></div>
