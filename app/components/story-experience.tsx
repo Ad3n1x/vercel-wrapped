@@ -94,8 +94,8 @@ export default function StoryExperience({ data, onClose }: Props) {
     };
     const c = palettes[theme];
     const fs = (n: number) => Math.round(n * width / 1080);
-    const topProjects = data.projects.slice(0, 4).map((project, i) => {
-      const y = height * .555 + i * fs(54);
+    const topProjects = data.projects.slice(0, layout === "landscape" ? 3 : 4).map((project, i) => {
+      const y = height * .555 + i * fs(42);
       return '<text x="' + (width * .09) + '" y="' + y + '" fill="#ffffff" font-family="Arial" font-size="' + fs(22) + '">' + escapeXml(project.name.slice(0, 30)) + '</text><text x="' + (width * .91) + '" y="' + y + '" text-anchor="end" fill="' + c.accent + '" font-family="Arial" font-size="' + fs(19) + '">' + fmt(project.deployments) + ' deploys</text>';
     }).join("");
     const maxMonth = Math.max(1, ...data.monthlyActivity.map((m) => m.deployments));
