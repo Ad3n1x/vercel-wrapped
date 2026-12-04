@@ -201,3 +201,39 @@ footer{border-top:1px solid var(--line);padding:25px 0;display:flex;justify-cont
 .story-art.card-poster.theme-violet .story-copy small,.story-art.card-poster.theme-violet .story-copy h2 em,.story-art.card-poster.theme-violet .story-metric,.story-art.card-poster.theme-violet .story-copy p{color:#171321}.story-art.card-poster.theme-blue .story-copy small,.story-art.card-poster.theme-blue .story-copy h2 em,.story-art.card-poster.theme-blue .story-metric,.story-art.card-poster.theme-blue .story-copy p{color:#101923}.story-art.card-poster.theme-sunset .story-copy small,.story-art.card-poster.theme-sunset .story-copy h2 em,.story-art.card-poster.theme-sunset .story-metric,.story-art.card-poster.theme-sunset .story-copy p{color:#211611}.story-art.card-poster.theme-mono .story-copy small,.story-art.card-poster.theme-mono .story-copy h2 em,.story-art.card-poster.theme-mono .story-metric,.story-art.card-poster.theme-mono .story-copy p{color:#111318}
 @media(max-width:850px){.story-stage{--stage-max-height:56vh}}
 @media(max-width:600px){.story-stage{--stage-max-height:48vh}.story-art.card-bento .story-copy{grid-template-columns:minmax(0,1fr) minmax(82px,.72fr);gap:8px;padding:5%}.story-art.card-bento .story-copy h2{font-size:clamp(24px,7vw,38px)}.story-art.card-bento .story-metric{font-size:clamp(26px,8vw,44px)}.story-art.card-poster .story-copy h2{font-size:clamp(29px,8vw,44px)}}
+
+
+/* Eleventh card: one shareable summary of the entire year */
+.story-art.has-summary{gap:clamp(8px,1.5%,18px)}
+.story-art.has-summary .story-copy{flex:0 0 auto}
+.story-art.has-summary .story-copy h2{max-width:18ch;font-size:clamp(25px,3.9vw,50px);margin:9px 0}
+.story-art.has-summary .story-metric{font-size:clamp(34px,6.2vw,68px);margin:10px 0 0;letter-spacing:-.065em}
+.summary-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;min-height:0}
+.summary-metric{min-width:0;min-height:54px;padding:9px 10px;border:1px solid #ffffff18;border-radius:9px;background:#ffffff08;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.summary-metric small{font:7px 'DM Mono',monospace;letter-spacing:.7px;color:#aeb5a6;line-height:1.25}
+.summary-metric strong{font-size:clamp(13px,2vw,22px);font-weight:800;line-height:1.05;color:#c5f467;overflow-wrap:anywhere}
+.summary-note{margin:0;font-size:clamp(8px,.95vw,11px);line-height:1.45;color:#aeb5a6;max-width:60ch}
+.story-art.card-bento.has-summary{gap:2.5%;padding:5%}
+.story-art.card-bento.has-summary .story-copy{padding:0 2%;background:transparent;border:0;box-shadow:none}
+.story-art.card-bento.has-summary .summary-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.story-art.card-bento.has-summary .summary-metric{background:#202a21;border-color:#ffffff12;border-radius:5px;padding:7px}
+.story-art.card-bento.has-summary .summary-metric:nth-child(1),.story-art.card-bento.has-summary .summary-metric:nth-child(2){background:#c5f46713;border-color:#c5f46735}
+.story-art.card-headline.has-summary .story-copy{margin-top:0;padding:0}
+.story-art.card-headline.has-summary .story-copy h2{font-size:clamp(29px,5.1vw,58px);max-width:15ch;margin:10px 0}
+.story-art.card-headline.has-summary .summary-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;border-top:1px solid #ffffff20}
+.story-art.card-headline.has-summary .summary-metric{border:0;border-radius:0;border-bottom:1px solid #ffffff20;background:transparent;padding:8px 2px}
+.story-art.card-poster.has-summary{padding:0;gap:0}
+.story-art.card-poster.has-summary:after{height:59%}
+.story-art.card-poster.has-summary .story-kicker{margin:8% 8% 0}
+.story-art.card-poster.has-summary .story-copy{padding:5% 8% 3%;margin:0}
+.story-art.card-poster.has-summary .story-copy h2{font-size:clamp(27px,4.8vw,52px);max-width:15ch;margin:8px 0}
+.story-art.card-poster.has-summary .story-metric{font-size:clamp(31px,5.5vw,60px);margin:6px 0 0}
+.story-art.card-poster.has-summary .summary-metrics{margin:0 8%;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.story-art.card-poster.has-summary .summary-metric{border-color:#11131835;background:#11131812;padding:6px;border-radius:5px}
+.story-art.card-poster.has-summary .summary-metric small,.story-art.card-poster.has-summary .summary-note,.story-art.card-poster.has-summary .summary-metric strong{color:#10150f}
+.story-art.card-poster.has-summary .summary-metric strong{font-size:clamp(12px,1.7vw,18px)}
+.story-art.card-poster.has-summary .summary-note{margin:5px 8% 0;font-weight:600}
+.story-art.card-poster.has-summary .story-footer{margin:0 8% 6%;color:#10150f}
+.story-art.theme-violet.card-poster.has-summary:after{background:#b8a2ff}.story-art.theme-blue.card-poster.has-summary:after{background:#8ecbff}.story-art.theme-sunset.card-poster.has-summary:after{background:#ffad83}.story-art.theme-mono.card-poster.has-summary:after{background:#f1f2f4}
+.story-art.theme-violet.card-poster.has-summary .summary-metric strong,.story-art.theme-violet.card-poster.has-summary .summary-note,.story-art.theme-violet.card-poster.has-summary .summary-metric small{color:#171321}.story-art.theme-blue.card-poster.has-summary .summary-metric strong,.story-art.theme-blue.card-poster.has-summary .summary-note,.story-art.theme-blue.card-poster.has-summary .summary-metric small{color:#101923}.story-art.theme-sunset.card-poster.has-summary .summary-metric strong,.story-art.theme-sunset.card-poster.has-summary .summary-note,.story-art.theme-sunset.card-poster.has-summary .summary-metric small{color:#211611}
+@media(max-width:600px){.story-art.has-summary .summary-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.story-art.has-summary .summary-metric{min-height:43px;padding:6px}.story-art.has-summary .summary-metric small{font-size:6px}.story-art.card-poster.has-summary .summary-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.story-art.has-summary .summary-note{font-size:8px}}
