@@ -660,3 +660,34 @@ footer{border-top:1px solid var(--line);padding:25px 0;display:flex;justify-cont
   .story-art.card-poster.has-summary .summary-metric small{font-size:clamp(5px,1.35cqw,7px)}
   .story-art.card-poster.has-summary .summary-metric strong{font-size:clamp(10px,2.9cqw,17px)}
 }
+
+
+/* Ratio-aware typography: scale the copy with the card's height as well as its frame. */
+.story-stage{container-type:size}
+.story-art .story-kicker{font-size:clamp(8px,.62cqh,12px);letter-spacing:.09em}
+.story-art .story-copy small{font-size:clamp(8px,.68cqh,12px);letter-spacing:.07em}
+.story-art .story-copy h2{font-size:clamp(22px,3.35cqh,66px);line-height:1.04}
+.story-art .story-metric{font-size:clamp(30px,5.05cqh,96px);line-height:1}
+.story-art .story-copy p{font-size:clamp(9px,.88cqh,15px);line-height:1.5}
+.story-art .story-footer{font-size:clamp(7px,.48cqh,10px);line-height:1.4}
+.story-art.has-summary .story-copy h2{font-size:clamp(21px,2.85cqh,54px)}
+.story-art.has-summary .story-metric{font-size:clamp(25px,4.15cqh,68px)}
+.story-art.has-summary .summary-metric small{font-size:clamp(7px,.62cqh,11px)}
+.story-art.has-summary .summary-metric strong{font-size:clamp(12px,1.55cqh,26px)}
+.story-art.has-summary .summary-note{font-size:clamp(8px,.78cqh,13px);line-height:1.45}
+.story-art.card-bento:not(.has-summary) .story-copy h2{font-size:clamp(22px,3.05cqh,58px)}
+.story-art.card-bento:not(.has-summary) .story-metric{font-size:clamp(30px,4.7cqh,88px)}
+.story-art.card-headline:not(.has-summary) .story-copy h2{font-size:clamp(24px,3.7cqh,70px)}
+.story-art.card-headline:not(.has-summary) .story-metric{font-size:clamp(32px,5cqh,92px)}
+.story-art.card-poster .story-copy h2{font-size:clamp(22px,3.25cqh,62px)}
+.story-art.card-poster .story-metric{font-size:clamp(28px,4.85cqh,90px)}
+.story-art.card-poster.has-summary .story-copy h2{font-size:clamp(20px,2.75cqh,52px)}
+.story-art.card-poster.has-summary .story-metric{font-size:clamp(24px,3.9cqh,64px)}
+.story-art.card-poster.has-summary .summary-metric small{font-size:clamp(6px,.58cqh,10px)}
+.story-art.card-poster.has-summary .summary-metric strong{font-size:clamp(11px,1.45cqh,24px)}
+@media(max-width:680px){
+  .story-art .story-copy h2{font-size:clamp(20px,3.1cqh,48px)}
+  .story-art .story-metric{font-size:clamp(28px,4.6cqh,70px)}
+  .story-art.has-summary .story-copy h2{font-size:clamp(19px,2.65cqh,40px)}
+  .story-art.has-summary .story-metric{font-size:clamp(24px,3.8cqh,56px)}
+}
