@@ -294,6 +294,7 @@ export default function StoryExperience({ data, onClose }: Props) {
           <div className="story-footer"><span>VERCEL WRAPPED · {data.year}</span><span>{String(index + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</span></div>
         </div>
       </div>
+      <a className="story-create-link" href="/">Create your own Vercel Wrapped ↗</a>
       <div className="story-nav"><button onClick={previous} disabled={index === 0}>← Back</button><div className="story-progress" aria-label={`Story ${index + 1} of ${slides.length}`}>{slides.map((_, i) => <span key={i} className={i === index ? "active" : i < index ? "done" : ""} />)}</div><button onClick={next} disabled={index === slides.length - 1}>Next →</button></div>
     </div>
     <aside className="story-studio">
