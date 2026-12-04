@@ -253,6 +253,9 @@ export default function StoryExperience({ data, onClose }: Props) {
     };
     const titleLines = wrap(title, maxChars);
     const descriptionLines = wrap(item.description, cardStyle === "bento" ? 30 : Math.max(24, Math.floor((width * .82) / (unit * .018))));
+    const longestTitle = Math.max(1, ...titleLines.map((line) => line.length));
+    const fittedTitleSize = Math.min(unit * .052, (width * .82) / (longestTitle * .64));
+    const fittedDescriptionSize = Math.min(unit * .016, (width * .82) / (Math.max(1, ...descriptionLines.map((line) => line.length)) * .58));
     const text = (value: string, x: number, y: number, size: number, fill: string, weight = 500, anchor = "start") =>
       `<text x="${x}" y="${y}" fill="${fill}" font-family="Arial,sans-serif" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}">${escapeXml(value)}</text>`;
     const titleMarkup = (x: number, y: number, size: number, fill = "#ffffff", lineGap = size * 1.08) =>
