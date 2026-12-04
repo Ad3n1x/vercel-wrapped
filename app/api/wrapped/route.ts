@@ -1,18 +1,106 @@
-import { NextRequest,NextResponse } from "next/server";
-export async function GET(req:NextRequest) {
- const token=req.cookies.get("vw_access_token")?.value;
- if(!token) return NextResponse.json({error:"Sign in to view your Wrapped."},{status:401});
- const headers={Authorization:`Bearer ${token}`};
- const [userRes,projectsRes,deploymentsRes]=await Promise.all([
-  fetch("https://api.vercel.com/v2/user",{headers,cache:"no-store"}),
-  fetch("https://api.vercel.com/v9/projects?limit=100",{headers,cache:"no-store"}),
-  fetch("https://api.vercel.com/v6/deployments?limit=100&since=1767225600000",{headers,cache:"no-store"})
- ]);
- if(userRes.status===401||projectsRes.status===401||deploymentsRes.status===401) return NextResponse.json({error:"Vercel session expired. Please sign in again."},{status:401});
- if(!userRes.ok||!projectsRes.ok||!deploymentsRes.ok) return NextResponse.json({error:"Vercel API could not return your account data."},{status:502});
- const [u,p,d]=await Promise.all([userRes.json(),projectsRes.json(),deploymentsRes.json()]);
- const deployments=d.deployments||[]; const projects=p.projects||[];
- const counts=new Map<string,number>(); for(const dep of deployments){const n=dep.name||dep.projectId||"Unknown";counts.set(n,(counts.get(n)||0)+1);}
- const sorted=[...counts.entries()].sort((a,b)=>b[1]-a[1]);
- return NextResponse.json({user:{name:u.user?.name||u.user?.username||"",username:u.user?.username||"",avatar:u.user?.avatar? `https://vercel.com/api/www/avatar/${u.user.avatar}?s=80`:""},totals:{projects:p.pagination?.count??projects.length,deployments:deployments.length,production:deployments.filter((x:any)=>x.target==="production").length,ready:deployments.filter((x:any)=>x.readyState==="READY").length,failed:deployments.filter((x:any)=>x.readyState==="ERROR").length},projects:projects.map((x:any)=>({name:x.name,framework:x.framework||"",url:x.latestDeployments?.[0]?.url? `https://${x.latestDeployments[0].url}`:undefined,deployments:counts.get(x.name)||0})).sort((a:any,b:any)=>b.deployments-a.deployments),topProject:sorted[0]?.[0]||""});
+import { NextRequest, NextResponse } from "next/server";
+
+type VercelDeployment = {
+  name?: string;
+  projectId?: string;
+  createdAt?: number;
+  target?: string;
+  readyState?: string;
+  state?: string;
+};
+
+async function getJson(url: string, token: string) {
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+  const data = await response.json().catch(() => ({}));
+  return { response, data };
+}
+
+export async function GET(request: NextRequest) {
+  const token = request.cookies.get("vw_access_token")?.value;
+  if (!token) {
+    return NextResponse.json({ error: "Sign in to view your Wrapped." }, { status: 401 });
+  }
+
+  const base = "https://api.vercel.com";
+  const userResult = await getJson(`${base}/login/oauth/userinfo`, token);
+  if (!userResult.response.ok) {
+    return NextResponse.json(
+      { error: "Your Vercel session expired or account access was not granted. Sign in again." },
+      { status: 401 },
+    );
+  }
+
+  const user = userResult.data as {
+    name?: string; preferred_username?: string; picture?: string; email?: string;
+  };
+
+  const year = new Date().getUTCFullYear();
+  const since = Date.UTC(year, 0, 1);
+  const projectsResult = await getJson(`${base}/v9/projects?limit=100`, token);
+  if (!projectsResult.response.ok) {
+    return NextResponse.json({
+      error: "Vercel identity is connected, but project access is not enabled for this app. Enable read-only Projects and Deployments permissions in the Vercel App settings, then reconnect.",
+    }, { status: 403 });
+  }
+
+  const projects = Array.isArray(projectsResult.data.projects) ? projectsResult.data.projects : [];
+  const deployments: VercelDeployment[] = [];
+  let until: number | undefined;
+  for (let page = 0; page < 20; page++) {
+    const params = new URLSearchParams({ limit: "100", since: String(since) });
+    if (until) params.set("until", String(until));
+    const result = await getJson(`${base}/v6/deployments?${params.toString()}`, token);
+    if (!result.response.ok) {
+      return NextResponse.json({
+        error: "Vercel sign-in worked, but deployment access was not granted. Enable read-only Deployments permission in your Vercel App settings.",
+      }, { status: 403 });
+    }
+    const batch: VercelDeployment[] = Array.isArray(result.data.deployments) ? result.data.deployments : [];
+    if (!batch.length) break;
+    deployments.push(...batch);
+    const oldest = Math.min(...batch.map((item) => item.createdAt || Date.now()));
+    if (batch.length < 100 || oldest <= since || until === oldest) break;
+    until = oldest - 1;
+  }
+
+  const counts = new Map<string, number>();
+  for (const deployment of deployments) {
+    const name = deployment.name || deployment.projectId || "Unknown";
+    counts.set(name, (counts.get(name) || 0) + 1);
+  }
+
+  const projectRows = projects.map((project: {
+    id?: string; name: string; framework?: string;
+    latestDeployments?: Array<{ url?: string }>;
+  }) => ({
+    name: project.name,
+    framework: project.framework || "",
+    url: project.latestDeployments?.[0]?.url ? `https://${project.latestDeployments[0].url}` : undefined,
+    deployments: counts.get(project.name) || 0,
+  })).sort((a: { deployments: number }, b: { deployments: number }) => b.deployments - a.deployments);
+
+  const ready = deployments.filter((item) => item.readyState === "READY" || item.state === "READY").length;
+  const failed = deployments.filter((item) => item.readyState === "ERROR" || item.state === "ERROR").length;
+  const production = deployments.filter((item) => item.target === "production").length;
+
+  return NextResponse.json({
+    year,
+    user: {
+      name: user.name || user.preferred_username || "",
+      username: user.preferred_username || "",
+      avatar: user.picture || "",
+    },
+    totals: {
+      projects: projects.length,
+      deployments: deployments.length,
+      production,
+      ready,
+      failed,
+    },
+    projects: projectRows,
+    topProject: projectRows[0]?.name || "",
+  });
 }
