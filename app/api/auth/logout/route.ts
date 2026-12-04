@@ -1,2 +1,9 @@
-import { NextResponse } from "next/server";
-export async function POST(req:Request){const res=NextResponse.json({ok:true});res.cookies.delete("vw_access_token");return res;}
+import { NextRequest, NextResponse } from "next/server";
+
+export async function POST(request: NextRequest) {
+  const response = NextResponse.json({ ok: true });
+  for (const name of ["vw_access_token", "vw_refresh_token", "vw_oauth_state", "vw_oauth_nonce", "vw_code_verifier"]) {
+    response.cookies.set(name, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 0, path: "/" });
+  }
+  return response;
+}
