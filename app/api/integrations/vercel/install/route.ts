@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
   const state = randomBytes(32).toString("base64url");
-  const installUrl = new URL("https://vercel.com/integrations/vercel-wrapped/new");
+  const installUrl = new URL("https://vercel.com/integrations/vercel-2-wrapped/new");
   installUrl.searchParams.set("source", "external");
   installUrl.searchParams.set("state", state);
 
