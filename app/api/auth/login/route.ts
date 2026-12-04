@@ -21,7 +21,8 @@ export async function GET(request: NextRequest) {
   authorization.searchParams.set("client_id", clientId);
   authorization.searchParams.set("redirect_uri", redirectUri);
   authorization.searchParams.set("response_type", "code");
-  authorization.searchParams.set("scope", "openid profile email offline_access");
+  // Let Vercel apply the scopes enabled for this OAuth app in its dashboard.
+  // Explicit scopes can be rejected when they do not match the app's configured permissions.
   authorization.searchParams.set("state", state);
   authorization.searchParams.set("nonce", nonce);
   authorization.searchParams.set("code_challenge", challenge);
