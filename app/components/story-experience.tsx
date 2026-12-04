@@ -14,6 +14,7 @@ type Summary = {
 type Props = { data: Summary; onClose: () => void };
 type Layout = "story" | "square" | "landscape" | "portrait" | "classic" | "print" | "custom";
 type ExportFormat = "png" | "jpg" | "svg";
+type CardStyle = "og" | "bento" | "headline" | "poster";
 type Theme = "lime" | "violet" | "blue" | "sunset" | "mono";
 type Slide = { kicker: string; eyebrow: string; title: string; metric: string; description: string; footer: string };
 
@@ -26,6 +27,7 @@ export default function StoryExperience({ data, onClose }: Props) {
   const [customWidth, setCustomWidth] = useState(1080);
   const [customHeight, setCustomHeight] = useState(1920);
   const [exportFormat, setExportFormat] = useState<ExportFormat>("png");
+  const [cardStyle, setCardStyle] = useState<CardStyle>("og");
   const [theme, setTheme] = useState<Theme>("lime");
   const touchStart = useRef<number | null>(null);
   const slides = useMemo<Slide[]>(() => {
@@ -111,18 +113,70 @@ export default function StoryExperience({ data, onClose }: Props) {
   const downloadCard = (targetIndex: number) => {
     const item = slides[targetIndex];
     const width = exportWidth, height = exportHeight;
-    const colors: Record<Theme, { bg: string; accent: string; muted: string }> = {
-      lime: { bg: "#10150f", accent: "#c5f467", muted: "#aab49e" },
-      violet: { bg: "#171321", accent: "#b8a2ff", muted: "#b9b0cc" },
-      blue: { bg: "#101923", accent: "#8ecbff", muted: "#a9bdcc" },
-      sunset: { bg: "#211611", accent: "#ffad83", muted: "#cbb2a6" },
-      mono: { bg: "#111318", accent: "#f1f2f4", muted: "#a6aab2" },
+    const unit = Math.min(width, height);
+    const margin = width * .085;
+    const colors: Record<Theme, { bg: string; panel: string; accent: string; muted: string }> = {
+      lime: { bg: "#10150f", panel: "#1b2418", accent: "#c5f467", muted: "#aab49e" },
+      violet: { bg: "#171321", panel: "#252035", accent: "#b8a2ff", muted: "#b9b0cc" },
+      blue: { bg: "#101923", panel: "#1c2a37", accent: "#8ecbff", muted: "#a9bdcc" },
+      sunset: { bg: "#211611", panel: "#302019", accent: "#ffad83", muted: "#cbb2a6" },
+      mono: { bg: "#111318", panel: "#22252c", accent: "#f1f2f4", muted: "#a6aab2" },
     };
     const c = colors[theme];
     const title = item.title.replace(/<\/?em>/g, "");
-    const titleLines = title.length > 26 ? [title.slice(0, 26), title.slice(26, 52)] : [title];
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><radialGradient id="glow"><stop stop-color="${c.accent}" stop-opacity=".22"/><stop offset="1" stop-color="${c.bg}" stop-opacity="0"/></radialGradient></defs><rect width="100%" height="100%" fill="${c.bg}"/><circle cx="${width*.82}" cy="${height*.25}" r="${Math.min(width,height)*.48}" fill="url(#glow)"/><circle cx="${width*.82}" cy="${height*.25}" r="${Math.min(width,height)*.34}" fill="none" stroke="${c.accent}" stroke-opacity=".25" stroke-width="2"/><text x="${width*.09}" y="${height*.09}" fill="${c.accent}" font-family="Arial,sans-serif" font-size="${Math.round(width*.018)}" letter-spacing="4">${escapeXml(item.kicker)}</text><text x="${width*.09}" y="${height*.43}" fill="${c.muted}" font-family="Arial,sans-serif" font-size="${Math.round(width*.022)}" letter-spacing="3">${escapeXml(item.eyebrow)}</text><text x="${width*.09}" y="${height*.53}" fill="#ffffff" font-family="Arial,sans-serif" font-size="${Math.round(width*.062)}" font-weight="700">${escapeXml(titleLines[0])}</text>${titleLines[1] ? `<text x="${width*.09}" y="${height*.60}" fill="${c.accent}" font-family="Arial,sans-serif" font-size="${Math.round(width*.062)}" font-weight="700">${escapeXml(titleLines[1])}</text>` : ""}<text x="${width*.09}" y="${height*.73}" fill="${c.accent}" font-family="Arial,sans-serif" font-size="${Math.round(width*.13)}" font-weight="700">${escapeXml(item.metric)}</text><text x="${width*.09}" y="${height*.82}" fill="${c.muted}" font-family="Arial,sans-serif" font-size="${Math.round(width*.021)}">${escapeXml(item.description.slice(0, 86))}</text><text x="${width*.09}" y="${height*.95}" fill="${c.muted}" font-family="Arial,sans-serif" font-size="${Math.round(width*.015)}" letter-spacing="3">VERCEL WRAPPED · ${data.year}</text><text x="${width*.91}" y="${height*.95}" text-anchor="end" fill="${c.accent}" font-family="Arial,sans-serif" font-size="${Math.round(width*.015)}">${String(targetIndex + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}</text></svg>`;
-    saveArtwork(svg, `vercel-wrapped-${data.year}-${layout}-${String(targetIndex + 1).padStart(2, "0")}`);
+    const maxChars = Math.max(12, Math.floor((width * .82) / (unit * .052)));
+    const wrap = (value: string, limit: number) => {
+      const words = value.split(/\s+/);
+      const lines: string[] = [];
+      let line = "";
+      for (const word of words) {
+        if ((line + " " + word).trim().length > limit && line) { lines.push(line); line = word; }
+        else line = (line + " " + word).trim();
+      }
+      if (line) lines.push(line);
+      return lines.slice(0, 3);
+    };
+    const titleLines = wrap(title, maxChars);
+    const descriptionLines = wrap(item.description, Math.max(24, Math.floor((width * .82) / (unit * .018))));
+    const text = (value: string, x: number, y: number, size: number, fill: string, weight = 500, anchor = "start") =>
+      \`<text x="\${x}" y="\${y}" fill="\${fill}" font-family="Arial,sans-serif" font-size="\${size}" font-weight="\${weight}" text-anchor="\${anchor}">\${escapeXml(value)}</text>\`;
+    const titleMarkup = (x: number, y: number, size: number, fill = "#ffffff", lineGap = size * 1.08) =>
+      titleLines.map((line, i) => text(line, x, y + i * lineGap, size, fill, 700)).join("");
+    const descMarkup = (x: number, y: number, size: number) =>
+      descriptionLines.map((line, i) => text(line, x, y + i * size * 1.5, size, c.muted)).join("");
+    const top = text(item.kicker, margin, height * .09, unit * .018, c.accent, 700);
+    const bottom = \`\${text("VERCEL WRAPPED · " + data.year, margin, height * .94, unit * .014, c.muted, 600)}\${text(String(targetIndex + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0"), width - margin, height * .94, unit * .014, c.accent, 600, "end")}\`;
+    let body = "";
+    if (cardStyle === "og") {
+      body = \`<rect x="\${margin*.7}" y="\${height*.2}" width="\${width-margin*1.4}" height="\${height*.64}" rx="\${unit*.035}" fill="\${c.panel}" stroke="#ffffff" stroke-opacity=".09"/>\` +
+        text(item.eyebrow, margin*1.25, height*.31, unit*.018, c.muted, 700) +
+        titleMarkup(margin*1.25, height*.40, unit*.052, "#ffffff", unit*.061) +
+        text(item.metric, margin*1.25, height*.68, unit*.13, c.accent, 800) +
+        descMarkup(margin*1.25, height*.76, unit*.016);
+    } else if (cardStyle === "bento") {
+      body = \`<rect x="\${margin*.7}" y="\${height*.19}" width="\${width-margin*1.4}" height="\${height*.65}" rx="\${unit*.03}" fill="\${c.panel}"/>\` +
+        \`<rect x="\${margin*.7}" y="\${height*.19}" width="\${(width-margin*1.4)*.58}" height="\${height*.65}" rx="\${unit*.03}" fill="\${c.accent}" fill-opacity=".09"/>\` +
+        text(item.eyebrow, margin*1.2, height*.29, unit*.016, c.muted, 700) +
+        titleMarkup(margin*1.2, height*.39, unit*.045, "#ffffff", unit*.052) +
+        text(item.metric, margin*1.2, height*.67, unit*.12, c.accent, 800) +
+        \`<line x1="\${width*.69}" y1="\${height*.27}" x2="\${width*.69}" y2="\${height*.75}" stroke="#ffffff" stroke-opacity=".12"/>\` +
+        descMarkup(width*.73, height*.39, unit*.016);
+    } else if (cardStyle === "headline") {
+      body = \`<circle cx="\${width*.84}" cy="\${height*.34}" r="\${unit*.25}" fill="\${c.accent}" opacity=".08"/>\` +
+        text(item.eyebrow, margin, height*.28, unit*.018, c.muted, 700) +
+        titleMarkup(margin, height*.40, unit*.065, "#ffffff", unit*.073) +
+        text(item.metric, margin, height*.70, unit*.16, c.accent, 800) +
+        descMarkup(margin, height*.79, unit*.016);
+    } else {
+      body = \`<rect x="0" y="\${height*.61}" width="\${width}" height="\${height*.39}" fill="\${c.accent}"/>\` +
+        \`<circle cx="\${width*.83}" cy="\${height*.22}" r="\${unit*.34}" fill="\${c.accent}" opacity=".11"/>\` +
+        text(item.eyebrow, margin, height*.25, unit*.018, c.accent, 700) +
+        titleMarkup(margin, height*.38, unit*.061, "#ffffff", unit*.068) +
+        text(item.metric, margin, height*.75, unit*.15, c.bg, 800) +
+        descriptionLines.map((line, i) => text(line, margin, height*.83 + i*unit*.021, unit*.016, c.bg, 600)).join("");
+    }
+    const svg = \`<svg xmlns="http://www.w3.org/2000/svg" width="\${width}" height="\${height}" viewBox="0 0 \${width} \${height}"><rect width="100%" height="100%" fill="\${c.bg}"/><circle cx="\${width*.86}" cy="\${height*.13}" r="\${unit*.34}" fill="\${c.accent}" opacity=".055"/>\${top}\${body}\${bottom}</svg>\`;
+    saveArtwork(svg, "vercel-wrapped-" + data.year + "-" + cardStyle + "-" + layout + "-" + String(targetIndex + 1).padStart(2, "0"));
   };
 
   const downloadRecap = () => {
@@ -135,7 +189,7 @@ export default function StoryExperience({ data, onClose }: Props) {
       mono: { bg: "#111318", panel: "#22252c", accent: "#f1f2f4", muted: "#a6aab2" }
     };
     const c = palettes[theme];
-    const fs = (n: number) => Math.round(n * width / 1080);
+    const fs = (n: number) => Math.round(n * Math.min(width, height) / 1080);
     const topProjects = data.projects.slice(0, layout === "landscape" || (width / height) > 1.5 ? 3 : 4).map((project, i) => {
       const y = height * .555 + i * fs(42);
       return '<text x="' + (width * .09) + '" y="' + y + '" fill="#ffffff" font-family="Arial" font-size="' + fs(22) + '">' + escapeXml(project.name.slice(0, 30)) + '</text><text x="' + (width * .91) + '" y="' + y + '" text-anchor="end" fill="' + c.accent + '" font-family="Arial" font-size="' + fs(19) + '">' + fmt(project.deployments) + ' deploys</text>';
@@ -173,8 +227,9 @@ export default function StoryExperience({ data, onClose }: Props) {
       <div className="studio-field"><label>1. CANVAS SIZE</label><div className="studio-options studio-presets">{(Object.keys(layoutLabel) as Layout[]).map((key) => <button key={key} className={layout === key ? "selected" : ""} onClick={() => chooseLayout(key)}>{layoutLabel[key]}</button>)}</div>
       {layout === "custom" && <div className="custom-size"><label>WIDTH <input type="number" min="100" max="6000" value={customWidth} onChange={(event) => setCustomWidth(Math.max(100, Math.min(6000, Number(event.target.value) || 100)))} /></label><span>×</span><label>HEIGHT <input type="number" min="100" max="6000" value={customHeight} onChange={(event) => setCustomHeight(Math.max(100, Math.min(6000, Number(event.target.value) || 100)))} /></label></div>}
       <div className="studio-dimensions">{exportWidth} × {exportHeight} px <span>· { (exportWidth / exportHeight).toFixed(2) }:1 ratio</span></div></div>
-      <div className="studio-field"><label>2. LOOK & FEEL</label><div className="theme-picker">{(["lime","violet","blue","sunset","mono"] as Theme[]).map((key) => <button key={key} aria-label={key + " theme"} title={key} className={`${key} ${theme === key ? "selected" : ""}`} onClick={() => setTheme(key)}><span /></button>)}</div></div>
-      <div className="studio-field"><label>3. FILE TYPE</label><div className="format-picker">{(["png","jpg","svg"] as ExportFormat[]).map((format) => <button key={format} className={exportFormat === format ? "selected" : ""} onClick={() => setExportFormat(format)}>{format.toUpperCase()}</button>)}</div><p className="studio-hint">PNG for crisp graphics · JPG for smaller files · SVG for scalable vector artwork</p></div>
+      <div className="studio-field"><label>2. CARD DESIGN</label><div className="studio-options studio-presets">{([{key:"og",label:"OG · Glass"},{key:"bento",label:"Bento"},{key:"headline",label:"Headline"},{key:"poster",label:"Poster"}] as {key:CardStyle;label:string}[]).map((item) => <button key={item.key} className={cardStyle === item.key ? "selected" : ""} onClick={() => setCardStyle(item.key)}>{item.label}</button>)}</div><p className="studio-hint">Four distinct share-card compositions, inspired by the original Wrapped formats.</p></div>
+      <div className="studio-field"><label>3. LOOK & FEEL</label><div className="theme-picker">{(["lime","violet","blue","sunset","mono"] as Theme[]).map((key) => <button key={key} aria-label={key + " theme"} title={key} className={`${key} ${theme === key ? "selected" : ""}`} onClick={() => setTheme(key)}><span /></button>)}</div></div>
+      <div className="studio-field"><label>4. FILE TYPE</label><div className="format-picker">{(["png","jpg","svg"] as ExportFormat[]).map((format) => <button key={format} className={exportFormat === format ? "selected" : ""} onClick={() => setExportFormat(format)}>{format.toUpperCase()}</button>)}</div><p className="studio-hint">PNG for crisp graphics · JPG for smaller files · SVG for scalable vector artwork</p></div>
       <div className="studio-downloads"><button className="studio-primary" onClick={downloadRecap}><span>Download full recap</span><small>All your stats, projects and activity</small><b>↓</b></button><button className="studio-secondary" onClick={() => downloadCard(index)}>Download this slide <span>↓</span></button><button className="studio-secondary" onClick={downloadAll}>Download all 9 slides <span>↓</span></button></div>
       <div className="studio-navigation"><label>STORY CONTROLS</label><div><button onClick={() => setIndex(0)}>First slide</button><button onClick={() => setIndex(slides.length - 1)}>Final slide</button></div></div>
       <p className="studio-note">Tip: use the arrow keys, swipe, or the buttons under the preview to move through your recap.</p>
