@@ -232,151 +232,32 @@ export default function StoryExperience({ data, onClose }: Props) {
       const preview = artworkRef.current;
       if (!preview) return;
 
-      // Export the complete, already-rendered card stage. This keeps the same
-      // wrapper, data attributes, container-query context and child artwork
-      // that the user sees in the preview.
-      const exportRoot = preview.cloneNode(true) as HTMLDivElement;
-      exportRoot.classList.add("story-stage-export");
-      // Export styling is scoped to the cloned canvas so viewport media queries
-      // for a phone/tablet cannot shrink the actual 1080px+ downloadable file.
-      const exportStyle = document.createElement("style");
-      const isWideExport = exportWidth / exportHeight >= 1.3;
-      const wideScale = Math.max(0.78, Math.min(1.12, Math.min(exportWidth / 1920, exportHeight / 1080)));
-      exportStyle.textContent = `
-        .story-stage.story-stage-export{container-type:size!important;box-sizing:border-box!important}
-        .story-stage.story-stage-export .story-art{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;box-sizing:border-box!important;gap:clamp(8px,1.5cqh,20px)!important;padding:8%!important}
-        .story-stage.story-stage-export .story-kicker{font-size:clamp(8px,.62cqh,12px)!important;line-height:1.35!important;letter-spacing:.09em!important}
-        .story-stage.story-stage-export .story-copy{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:clamp(7px,1.5cqh,16px)!important;width:100%!important;min-width:0!important;max-width:100%!important}
-        .story-stage.story-stage-export .story-copy small{font-size:clamp(8px,.68cqh,12px)!important;line-height:1.4!important}
-        .story-stage.story-stage-export .story-copy h2{width:100%!important;max-width:100%!important;font-size:clamp(22px,3.35cqh,66px)!important;line-height:1.04!important;letter-spacing:-.04em!important;overflow-wrap:anywhere!important;text-wrap:balance!important;margin:0!important}
-        .story-stage.story-stage-export .story-metric{width:100%!important;max-width:100%!important;font-size:clamp(30px,5.05cqh,96px)!important;line-height:1.02!important;overflow-wrap:anywhere!important;margin:0!important}
-        .story-stage.story-stage-export .story-copy p{width:100%!important;max-width:48ch!important;font-size:clamp(9px,.88cqh,15px)!important;line-height:1.5!important;overflow-wrap:anywhere!important;margin:0!important}
-        .story-stage.story-stage-export .story-footer{font-size:clamp(7px,.48cqh,10px)!important;line-height:1.4!important}
-        .story-stage.story-stage-export .story-art.has-summary{justify-content:flex-start!important;gap:clamp(8px,1.5cqh,16px)!important}
-        .story-stage.story-stage-export .story-art.has-summary .story-copy{flex:0 0 auto!important}
-        .story-stage.story-stage-export .story-art.has-summary .story-copy h2{font-size:clamp(20px,2.85cqh,54px)!important}
-        .story-stage.story-stage-export .story-art.has-summary .story-metric{font-size:clamp(25px,4.15cqh,68px)!important}
-        .story-stage.story-stage-export .summary-metrics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;flex:1 1 auto!important;min-height:0!important;align-content:stretch!important;gap:clamp(5px,.9cqw,12px)!important}
-        .story-stage.story-stage-export .summary-metric{display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;min-height:0!important;overflow:hidden!important;padding:clamp(6px,1.2cqw,14px)!important;gap:clamp(4px,.6cqh,8px)!important;box-sizing:border-box!important}
-        .story-stage.story-stage-export .summary-metric small{font-size:clamp(7px,.62cqh,11px)!important;line-height:1.3!important;overflow-wrap:anywhere!important}
-        .story-stage.story-stage-export .summary-metric strong{font-size:clamp(12px,1.55cqh,26px)!important;line-height:1.12!important;overflow-wrap:anywhere!important}
-        .story-stage.story-stage-export .summary-note{flex:0 0 auto!important;max-width:60ch!important;font-size:clamp(8px,.78cqh,13px)!important;line-height:1.45!important;overflow-wrap:anywhere!important}
-        .story-stage.story-stage-export .story-art.card-bento:not(.has-summary) .story-copy h2{font-size:clamp(22px,3.05cqh,58px)!important}
-        .story-stage.story-stage-export .story-art.card-bento:not(.has-summary) .story-metric{font-size:clamp(30px,4.7cqh,88px)!important}
-        .story-stage.story-stage-export .story-art.card-headline:not(.has-summary) .story-copy h2{font-size:clamp(24px,3.7cqh,70px)!important}
-        .story-stage.story-stage-export .story-art.card-headline:not(.has-summary) .story-metric{font-size:clamp(32px,5cqh,92px)!important}
-        .story-stage.story-stage-export .story-art.card-poster .story-copy h2{font-size:clamp(22px,3.25cqh,62px)!important}
-        .story-stage.story-stage-export .story-art.card-poster .story-metric{font-size:clamp(28px,4.85cqh,90px)!important}
-        .story-stage.story-stage-export .story-art.card-poster.has-summary .story-copy h2{font-size:clamp(20px,2.75cqh,52px)!important}
-        .story-stage.story-stage-export .story-art.card-poster.has-summary .story-metric{font-size:clamp(24px,3.9cqh,64px)!important}
-        .story-stage.story-stage-export .story-art.card-poster.has-summary .summary-metric small{font-size:clamp(6px,.58cqh,10px)!important}
-        .story-stage.story-stage-export .story-art.card-poster.has-summary .summary-metric strong{font-size:clamp(11px,1.45cqh,24px)!important}
-      `;
-      if (isWideExport) {
-        const px = (value: number) => `${Math.round(value * wideScale)}px`;
-        exportStyle.textContent += `
-          .story-stage.story-stage-export .story-art{padding:5.5%!important;gap:${px(22)}!important;justify-content:space-between!important}
-          .story-stage.story-stage-export .story-kicker{font-size:${px(17)}!important;line-height:1.25!important;letter-spacing:.12em!important}
-          .story-stage.story-stage-export .story-copy{gap:${px(20)}!important;width:100%!important;max-width:100%!important}
-          .story-stage.story-stage-export .story-copy small{font-size:${px(19)}!important;line-height:1.3!important;letter-spacing:.1em!important}
-          .story-stage.story-stage-export .story-copy h2{font-size:${px(82)}!important;line-height:1.02!important;max-width:100%!important;letter-spacing:-.045em!important}
-          .story-stage.story-stage-export .story-metric{font-size:${px(142)}!important;line-height:.98!important;letter-spacing:-.055em!important}
-          .story-stage.story-stage-export .story-copy p{font-size:${px(24)}!important;line-height:1.45!important;max-width:62ch!important}
-          .story-stage.story-stage-export .story-footer{font-size:${px(15)}!important;line-height:1.3!important;letter-spacing:.08em!important}
-          .story-stage.story-stage-export .story-art.has-summary{padding:5%!important;gap:${px(17)}!important;justify-content:flex-start!important}
-          .story-stage.story-stage-export .story-art.has-summary .story-kicker{margin:0!important}
-          .story-stage.story-stage-export .story-art.has-summary .story-copy{padding:0!important;gap:${px(10)}!important;flex:0 0 auto!important}
-          .story-stage.story-stage-export .story-art.has-summary .story-copy small{font-size:${px(17)}!important}
-          .story-stage.story-stage-export .story-art.has-summary .story-copy h2{font-size:${px(66)}!important;line-height:1.02!important}
-          .story-stage.story-stage-export .story-art.has-summary .story-metric{font-size:${px(88)}!important;line-height:1!important}
-          .story-stage.story-stage-export .summary-metrics{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;gap:${px(12)}!important;margin:0!important}
-          .story-stage.story-stage-export .summary-metric{padding:${px(16)}!important;gap:${px(8)}!important;border-radius:${px(14)}!important}
-          .story-stage.story-stage-export .summary-metric small{font-size:${px(16)}!important;line-height:1.25!important;letter-spacing:.08em!important}
-          .story-stage.story-stage-export .summary-metric strong{font-size:${px(35)}!important;line-height:1.08!important}
-          .story-stage.story-stage-export .summary-note{font-size:${px(18)}!important;line-height:1.35!important;max-width:100%!important;margin:0!important}
-          .story-stage.story-stage-export .story-art.has-summary .story-footer{margin:0!important}
-          .story-stage.story-stage-export .story-art.card-poster.has-summary .story-copy{padding:0!important}
-          .story-stage.story-stage-export .story-art.card-poster.has-summary .summary-metrics{margin:0!important}
-          .story-stage.story-stage-export .story-art.card-poster.has-summary .story-footer{margin:0!important}
-          .story-stage.story-stage-export .story-art.card-poster.has-summary .summary-note{margin:0!important}
-        `;
-      }
-      document.head.appendChild(exportStyle);
-      Object.assign(exportRoot.style, {
-        position: "fixed",
-        left: "0",
-        top: "0",
-        zIndex: "2147483647",
-        display: "block",
-        width: `${exportWidth}px`,
-        height: `${exportHeight}px`,
-        minWidth: `${exportWidth}px`,
-        minHeight: `${exportHeight}px`,
-        maxWidth: "none",
-        maxHeight: "none",
-        aspectRatio: `${exportWidth} / ${exportHeight}`,
-        containerType: "size",
-        overflow: "hidden",
-        border: "0",
-        borderRadius: "0",
-        boxShadow: "none",
-        transform: "none",
-        animation: "none",
-        transition: "none",
-        backgroundColor: theme === "mono" ? "#111318" : theme === "violet" ? "#171321" : theme === "blue" ? "#101923" : theme === "sunset" ? "#211611" : "#10150f",
-        pointerEvents: "none",
-      });
-      const artwork = exportRoot.querySelector<HTMLElement>(".story-art");
-      if (artwork) {
-        Object.assign(artwork.style, {
-          width: "100%",
-          height: "100%",
-          minWidth: "0",
-          minHeight: "0",
-          maxWidth: "none",
-          maxHeight: "none",
-          margin: "0",
-          transform: "none",
-          animation: "none",
-          transition: "none",
-        });
-      }
-      document.body.appendChild(exportRoot);
+      // Capture the exact live preview. Do not rebuild or restyle a clone:
+      // the selected canvas ratio and all computed typography/layout must
+      // remain identical to what the user sees on screen.
       try {
         if (document.fonts?.ready) await document.fonts.ready;
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const rect = preview.getBoundingClientRect();
+        if (!rect.width || !rect.height) throw new Error("The preview is not ready yet.");
+
         const options = {
-          width: exportWidth,
-          height: exportHeight,
+          width: rect.width,
+          height: rect.height,
           canvasWidth: exportWidth,
           canvasHeight: exportHeight,
           pixelRatio: 1,
-          style: {
-            width: `${exportWidth}px`,
-            height: `${exportHeight}px`,
-            minWidth: `${exportWidth}px`,
-            minHeight: `${exportHeight}px`,
-            maxWidth: "none",
-            maxHeight: "none",
-            border: "0",
-            borderRadius: "0",
-            boxShadow: "none",
-            overflow: "hidden",
-            containerType: "size",
-            transform: "none",
-            animation: "none",
-          },
           backgroundColor: theme === "mono" ? "#111318" : theme === "violet" ? "#171321" : theme === "blue" ? "#101923" : theme === "sunset" ? "#211611" : "#10150f",
           cacheBust: true,
         };
         const filename = "vercel-wrapped-" + data.year + "-" + cardStyle + "-" + layout + "-" + String(targetIndex + 1).padStart(2, "0");
         let dataUrl: string;
         if (exportFormat === "svg") {
-          dataUrl = await toSvg(exportRoot, options);
+          dataUrl = await toSvg(preview, options);
         } else if (exportFormat === "jpg") {
-          dataUrl = await toJpeg(exportRoot, { ...options, quality: .96 });
+          dataUrl = await toJpeg(preview, { ...options, quality: .96 });
         } else {
-          dataUrl = await toPng(exportRoot, options);
+          dataUrl = await toPng(preview, options);
         }
         if (!dataUrl || dataUrl.length < 1000) {
           throw new Error("The card renderer returned an empty image. Please try again.");
@@ -388,11 +269,8 @@ export default function StoryExperience({ data, onClose }: Props) {
         link.click();
         link.remove();
       } catch (error) {
-        console.error("Unable to export the complete story canvas", error);
+        console.error("Unable to export the previewed story canvas", error);
         window.alert("The card could not be exported. Please try again after the preview finishes loading.");
-      } finally {
-        exportRoot.remove();
-        exportStyle.remove();
       }
     };
     if (index !== targetIndex) {
