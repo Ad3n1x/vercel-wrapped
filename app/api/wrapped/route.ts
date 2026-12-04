@@ -9,8 +9,9 @@ type VercelDeployment = {
   state?: string;
 };
 
-async function getJson(url: string, token: string) {
+async function getJson(url: string, token: string, method: "GET" | "POST" = "GET") {
   const response = await fetch(url, {
+    method,
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
   });
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest) {
   }
 
   const base = "https://api.vercel.com";
-  const userResult = await getJson(`${base}/login/oauth/userinfo`, token);
+  const userResult = await getJson(`${base}/login/oauth/userinfo`, token, "POST");
   if (!userResult.response.ok) {
     return NextResponse.json(
       { error: "Your Vercel session expired or account access was not granted. Sign in again." },
