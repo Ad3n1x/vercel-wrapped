@@ -71,7 +71,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.redirect(new URL("/?error=oauth_validation", request.url));
     }
 
-    const response = NextResponse.redirect(new URL("/", request.url));
+    const response = NextResponse.redirect(new URL("/api/integrations/vercel/install", request.url));
     const secure = process.env.NODE_ENV === "production";
     response.cookies.set("vw_access_token", tokens.access_token, {
       httpOnly: true, secure, sameSite: "lax", maxAge: Math.max(60, tokens.expires_in || 3600), path: "/",
