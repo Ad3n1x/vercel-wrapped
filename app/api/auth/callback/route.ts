@@ -16,11 +16,20 @@ function decodeJwtPayload(token: string): Record<string, unknown> | null {
   }
 }
 
+function safeProviderValue(value: string | null, maxLength: number): string {
+  return (value || "").replace(/[\u0000-\u001f\u007f]/g, "").slice(0, maxLength);
+}
+
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;
-  const oauthError = url.searchParams.get("error");
+  const oauthError = safeProviderValue(url.searchParams.get("error"), 80);
   if (oauthError) {
-    return NextResponse.redirect(new URL("/?error=oauth_denied", request.url));
+    const destination = new URL("/", request.url);
+    destination.searchParams.set("error", "oauth_provider");
+    destination.searchParams.set("provider_error", oauthError);
+    const description = safeProviderValue(url.searchParams.get("error_description"), 180);
+    if (description) destination.searchParams.set("provider_error_description", description);
+    return NextResponse.redirect(destination);
   }
 
   const code = url.searchParams.get("code");
