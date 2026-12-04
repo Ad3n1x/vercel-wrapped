@@ -126,10 +126,30 @@ export async function GET(request: NextRequest) {
     activeDates.add(date.toISOString().slice(0, 10));
   }
   const busiest = monthlyCounts.reduce((best, item) => item.deployments > best.deployments ? item : best, monthlyCounts[0]);
+  const weekdayCounts = Array.from({ length: 7 }, () => 0);
+  for (const deployment of deployments) {
+    if (!deployment.createdAt) continue;
+    const date = new Date(deployment.createdAt);
+    if (date.getUTCFullYear() === year) weekdayCounts[date.getUTCDay()] += 1;
+  }
+  const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const peakWeekdayIndex = weekdayCounts.indexOf(Math.max(0, ...weekdayCounts));
+  const sortedDates = [...activeDates].sort();
+  let longestStreak = 0;
+  let currentStreak = 0;
+  let previousDay = 0;
+  for (const value of sortedDates) {
+    const currentDay = Date.parse(value + "T00:00:00Z");
+    currentStreak = previousDay && currentDay - previousDay === 86400000 ? currentStreak + 1 : 1;
+    longestStreak = Math.max(longestStreak, currentStreak);
+    previousDay = currentDay;
+  }
   const rhythm = {
     activeDays: activeDates.size,
     activeMonths: monthlyCounts.filter((item) => item.deployments > 0).length,
     busiestMonth: busiest.deployments > 0 ? busiest.month : "",
+    busiestDay: weekdayCounts[peakWeekdayIndex] > 0 ? weekdays[peakWeekdayIndex] : "",
+    longestStreak,
   };
 
   const ready = deployments.filter((item) => item.readyState === "READY" || item.state === "READY").length;
