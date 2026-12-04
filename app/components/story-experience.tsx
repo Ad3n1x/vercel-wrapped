@@ -262,7 +262,7 @@ export default function StoryExperience({ data, onClose }: Props) {
       titleLines.map((line, i) => text(line, x, y + i * lineGap, size, fill, 700)).join("");
     const descMarkup = (x: number, y: number, size: number) =>
       descriptionLines.map((line, i) => text(line, x, y + i * size * 1.5, size, c.muted)).join("");
-    const top = text(item.kicker, margin, height * .09, unit * .018, c.accent, 700);
+    const top = text(item.kicker, margin, height * .09, unit * .018, cardStyle === "poster" ? "#ffffff" : c.accent, 700);
     if (item.summary) {
       const stats = item.summary;
       const cols = width / height > 1.25 ? 3 : 2;
@@ -281,8 +281,8 @@ export default function StoryExperience({ data, onClose }: Props) {
         const y = gridY + row * (cellH + gap);
         const isPoster = cardStyle === "poster";
         const fill = isPoster ? c.bg : c.panel;
-        const labelFill = isPoster ? c.bg : c.muted;
-        const valueFill = isPoster ? c.bg : c.accent;
+        const labelFill = isPoster ? "#ffffff" : c.muted;
+        const valueFill = isPoster ? "#ffffff" : c.accent;
         const tile = cardStyle === "headline"
           ? `<line x1="${x}" y1="${y + cellH}" x2="${x + cellW}" y2="${y + cellH}" stroke="${c.accent}" stroke-opacity=".42" stroke-width="${unit*.002}"/>`
           : `<rect x="${x}" y="${y}" width="${cellW}" height="${cellH}" rx="${unit*.014}" fill="${fill}" fill-opacity="${isPoster ? ".16" : ".94"}" stroke="${isPoster ? c.bg : "#ffffff"}" stroke-opacity="${isPoster ? ".18" : ".08"}"/>`;
@@ -292,11 +292,11 @@ export default function StoryExperience({ data, onClose }: Props) {
       let summaryBackdrop = "";
       if (cardStyle === "og") summaryBackdrop = `<rect x="${margin*.65}" y="${height*.17}" width="${width-margin*1.3}" height="${height*.69}" rx="${unit*.035}" fill="${c.panel}" stroke="#ffffff" stroke-opacity=".1"/>`;
       if (cardStyle === "bento") summaryBackdrop = `<rect x="${margin*.65}" y="${height*.17}" width="${width-margin*1.3}" height="${height*.69}" rx="${unit*.035}" fill="${c.panel}"/><rect x="${margin*.65}" y="${height*.17}" width="${(width-margin*1.3)*.42}" height="${height*.69}" rx="${unit*.035}" fill="${c.accent}" fill-opacity=".07"/>`;
-      if (cardStyle === "poster") summaryBackdrop = `<rect x="0" y="${height*.43}" width="${width}" height="${height*.46}" fill="${c.accent}"/>`;
-      const summaryHeading = text(item.eyebrow, margin, height*.245, unit*.016, cardStyle === "poster" ? c.accent : c.muted, 700);
+      if (cardStyle === "poster") summaryBackdrop = `<rect x="0" y="${height*.43}" width="${width}" height="${height*.46}" fill="#111318"/>`;
+      const summaryHeading = text(item.eyebrow, margin, height*.245, unit*.016, cardStyle === "poster" ? "#ffffff" : c.muted, 700);
       const summaryTitle = titleMarkup(margin, height*.325, unit*(cardStyle === "headline" ? .061 : .047), "#ffffff", unit*.054);
-      const summaryMeta = descMarkup(margin, height*.425, unit*.010);
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${c.bg}"/><circle cx="${width*.86}" cy="${height*.13}" r="${unit*.34}" fill="${c.accent}" opacity=".055"/>${top}${summaryBackdrop}${summaryHeading}${summaryTitle}${summaryMeta}${grid}${text(item.footer, margin, height*.94, unit*.013, cardStyle === "poster" ? c.bg : c.muted, 600)}</svg>`;
+      const summaryMeta = cardStyle === "poster" ? descriptionLines.map((line, i) => text(line, margin, height*.425 + i*unit*.015, unit*.010, "#ffffff")).join("") : descMarkup(margin, height*.425, unit*.010);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${c.bg}"/><circle cx="${width*.86}" cy="${height*.13}" r="${unit*.34}" fill="${c.accent}" opacity=".055"/>${top}${summaryBackdrop}${summaryHeading}${summaryTitle}${summaryMeta}${grid}${text(item.footer, margin, height*.94, unit*.013, cardStyle === "poster" ? "#ffffff" : c.muted, 600)}</svg>`;
       saveArtwork(svg, "vercel-wrapped-" + data.year + "-final-summary-" + cardStyle + "-" + layout);
       return;
     }
@@ -323,12 +323,12 @@ export default function StoryExperience({ data, onClose }: Props) {
         text(item.metric, margin, height*.70, unit*.16, c.accent, 800) +
         descMarkup(margin, height*.79, fittedDescriptionSize);
     } else {
-      body = `<rect x="0" y="${height*.61}" width="${width}" height="${height*.39}" fill="${c.accent}"/>` +
+      body = `<rect x="0" y="${height*.61}" width="${width}" height="${height*.39}" fill="#111318"/>` +
         `<circle cx="${width*.83}" cy="${height*.22}" r="${unit*.34}" fill="${c.accent}" opacity=".11"/>` +
-        text(item.eyebrow, margin, height*.25, unit*.018, c.accent, 700) +
+        text(item.eyebrow, margin, height*.25, unit*.018, "#ffffff", 700) +
         titleMarkup(margin, height*.38, Math.min(unit*.061, fittedTitleSize*1.15), "#ffffff", Math.min(unit*.061, fittedTitleSize*1.15)*1.1) +
-        text(item.metric, margin, height*.75, unit*.15, c.bg, 800) +
-        descriptionLines.map((line, i) => text(line, margin, height*.83 + i*unit*.021, fittedDescriptionSize, c.bg, 600)).join("");
+        text(item.metric, margin, height*.75, unit*.15, "#ffffff", 800) +
+        descriptionLines.map((line, i) => text(line, margin, height*.83 + i*unit*.021, fittedDescriptionSize, "#ffffff", 600)).join("");
     }
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${c.bg}"/><circle cx="${width*.86}" cy="${height*.13}" r="${unit*.34}" fill="${c.accent}" opacity=".055"/>${top}${body}${bottom}</svg>`;
     saveArtwork(svg, "vercel-wrapped-" + data.year + "-" + cardStyle + "-" + layout + "-" + String(targetIndex + 1).padStart(2, "0"));
