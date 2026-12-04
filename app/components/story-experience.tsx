@@ -81,12 +81,48 @@ export default function StoryExperience({ data, onClose }: Props) {
     link.download = `vercel-wrapped-${data.year}-${layout}-${String(targetIndex + 1).padStart(2, "0")}.svg`;
     document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
   };
+
+  const downloadRecap = () => {
+    const dims = layout === "square" ? [1080, 1080] : layout === "landscape" ? [1600, 900] : layout === "print" ? [1240, 1754] : [1080, 1920];
+    const width = dims[0], height = dims[1];
+    const palettes: Record<Theme, { bg: string; panel: string; accent: string; muted: string }> = {
+      lime: { bg: "#10150f", panel: "#1b2418", accent: "#c5f467", muted: "#aab49e" },
+      violet: { bg: "#171321", panel: "#252035", accent: "#b8a2ff", muted: "#b9b0cc" },
+      blue: { bg: "#101923", panel: "#1c2a37", accent: "#8ecbff", muted: "#a9bdcc" },
+      sunset: { bg: "#211611", panel: "#302019", accent: "#ffad83", muted: "#cbb2a6" },
+      mono: { bg: "#111318", panel: "#22252c", accent: "#f1f2f4", muted: "#a6aab2" }
+    };
+    const c = palettes[theme];
+    const fs = (n: number) => Math.round(n * width / 1080);
+    const topProjects = data.projects.slice(0, 4).map((project, i) => {
+      const y = height * .555 + i * fs(54);
+      return '<text x="' + (width * .09) + '" y="' + y + '" fill="#ffffff" font-family="Arial" font-size="' + fs(22) + '">' + escapeXml(project.name.slice(0, 30)) + '</text><text x="' + (width * .91) + '" y="' + y + '" text-anchor="end" fill="' + c.accent + '" font-family="Arial" font-size="' + fs(19) + '">' + fmt(project.deployments) + ' deploys</text>';
+    }).join("");
+    const maxMonth = Math.max(1, ...data.monthlyActivity.map((m) => m.deployments));
+    const bars = data.monthlyActivity.map((month, i) => {
+      const x = width * .09 + i * width * .069;
+      const barHeight = Math.max(fs(3), height * .065 * month.deployments / maxMonth);
+      const y = height * .82 - barHeight;
+      return '<rect x="' + x + '" y="' + y + '" width="' + (width * .035) + '" height="' + barHeight + '" rx="' + fs(4) + '" fill="' + c.accent + '"/><text x="' + (x + width * .0175) + '" y="' + (height * .835) + '" text-anchor="middle" fill="' + c.muted + '" font-family="Arial" font-size="' + fs(12) + '">' + escapeXml(month.month.slice(0,3)) + '</text>';
+    }).join("");
+    const success = data.totals.deployments ? Math.round(data.totals.ready / data.totals.deployments * 100) : 0;
+    const title = escapeXml(data.user.name || data.user.username || "Your year in deployments");
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '"><rect width="100%" height="100%" fill="' + c.bg + '"/><circle cx="' + (width*.84) + '" cy="' + (height*.14) + '" r="' + (Math.min(width,height)*.28) + '" fill="' + c.accent + '" opacity=".07"/><text x="' + (width*.09) + '" y="' + (height*.075) + '" fill="' + c.accent + '" font-family="Arial" font-size="' + fs(19) + '" letter-spacing="4">VERCEL WRAPPED · ' + data.year + '</text><text x="' + (width*.09) + '" y="' + (height*.145) + '" fill="#ffffff" font-family="Arial" font-size="' + fs(46) + '" font-weight="700">' + title + '</text><text x="' + (width*.09) + '" y="' + (height*.18) + '" fill="' + c.muted + '" font-family="Arial" font-size="' + fs(18) + '">@' + escapeXml(data.user.username) + ' · YOUR YEAR, DEPLOYED</text><rect x="' + (width*.07) + '" y="' + (height*.22) + '" width="' + (width*.86) + '" height="' + (height*.205) + '" rx="' + fs(18) + '" fill="' + c.panel + '"/><text x="' + (width*.11) + '" y="' + (height*.27) + '" fill="' + c.muted + '" font-family="Arial" font-size="' + fs(17) + '">TOTAL DEPLOYMENTS</text><text x="' + (width*.11) + '" y="' + (height*.36) + '" fill="' + c.accent + '" font-family="Arial" font-size="' + fs(58) + '" font-weight="700">' + fmt(data.totals.deployments) + '</text><text x="' + (width*.52) + '" y="' + (height*.27) + '" fill="' + c.muted + '" font-family="Arial" font-size="' + fs(17) + '">PROJECTS BUILT</text><text x="' + (width*.52) + '" y="' + (height*.36) + '" fill="#ffffff" font-family="Arial" font-size="' + fs(58) + '" font-weight="700">' + fmt(data.totals.projects) + '</text><text x="' + (width*.11) + '" y="' + (height*.405) + '" fill="' + c.muted + '" font-family="Arial" font-size="' + fs(15) + '">PRODUCTION ' + fmt(data.totals.production) + ' · SUCCESSFUL ' + fmt(data.totals.ready) + ' · FAILED ' + fmt(data.totals.failed) + ' · SUCCESS RATE ' + success + '%</text><text x="' + (width*.09) + '" y="' + (height*.49) + '" fill="' + c.accent + '" font-family="Arial" font-size="' + fs(17) + '" letter-spacing="3">PROJECT SPOTLIGHT</text>' + topProjects + '<text x="' + (width*.09) + '" y="' + (height*.74) + '" fill="' + c.accent + '" font-family="Arial" font-size="' + fs(17) + '" letter-spacing="3">YOUR DEPLOYMENT RHYTHM</text>' + bars + '<text x="' + (width*.09) + '" y="' + (height*.89) + '" fill="' + c.muted + '" font-family="Arial" font-size="' + fs(17) + '">BUSIEST MONTH: ' + escapeXml(data.rhythm.busiestMonth || "—") + ' · ACTIVE DAYS: ' + fmt(data.rhythm.activeDays) + ' · ACTIVE MONTHS: ' + fmt(data.rhythm.activeMonths) + '</text><text x="' + (width*.09) + '" y="' + (height*.95) + '" fill="' + c.accent + '" font-family="Arial" font-size="' + fs(16) + '" letter-spacing="3">MADE FOR THE PEOPLE WHO SHIP</text></svg>';
+    const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "vercel-wrapped-" + data.year + "-full-recap-" + layout + ".svg";
+    document.body.appendChild(link); link.click(); link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   const downloadAll = () => slides.forEach((_, slideIndex) => window.setTimeout(() => downloadCard(slideIndex), slideIndex * 180));
   const layoutLabel: Record<Layout, string> = { story: "Story · 9:16", square: "Square · 1:1", landscape: "Landscape · 16:9", print: "Print · A4" };
 
   return <div className="story-overlay" role="dialog" aria-modal="true" aria-label="Vercel Wrapped story and layout studio">
     <div className="story-main">
-      <div className="story-topbar"><span>VERCEL WRAPPED / {data.year}</span><button className="story-close" onClick={onClose}>Close experience ×</button></div>
+      <div className="story-topbar"><span>VERCEL WRAPPED / {data.year}</span><button className="story-close" onClick={onClose}>Open dashboard ↗</button></div>
       <div className="story-stage" data-layout={layout} onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (touchStart.current === null) return; const delta = event.changedTouches[0].clientX - touchStart.current; if (Math.abs(delta) > 45) delta < 0 ? next() : previous(); touchStart.current = null; }}>
         <div className={`story-art theme-${theme}`}>
           <div className="story-kicker">{slide.kicker}</div>
@@ -98,10 +134,10 @@ export default function StoryExperience({ data, onClose }: Props) {
     </div>
     <aside className="story-studio">
       <div><span className="story-kicker">MAKE IT YOURS</span><h3>Layout studio</h3></div>
-      <p>Change the canvas without changing your Vercel statistics. Preview the current slide, then export one card or the complete story.</p>
+      <p>Change the canvas without changing your Vercel statistics. Your recap card combines your real totals, projects and activity. Export that complete recap or individual story slides.</p>
       <div className="studio-field"><label>EXPORT FORMAT</label><div className="studio-options">{(Object.keys(layoutLabel) as Layout[]).map((key) => <button key={key} className={layout === key ? "selected" : ""} onClick={() => setLayout(key)}>{layoutLabel[key]}</button>)}</div></div>
       <div className="studio-field"><label>VISUAL THEME</label><div className="theme-options">{(["lime","violet","blue","sunset","mono"] as Theme[]).map((key) => <button key={key} aria-label={key + " theme"} title={key} className={`${key} ${theme === key ? "selected" : ""}`} onClick={() => setTheme(key)} />)}</div></div>
-      <div className="studio-field"><label>DOWNLOAD</label><div className="studio-actions"><button className="studio-primary" onClick={() => downloadCard(index)}>Download this card ↓</button><button onClick={downloadAll}>Download all cards ↓</button></div></div>
+      <div className="studio-field"><label>DOWNLOAD</label><div className="studio-actions"><button className="studio-primary" onClick={downloadRecap}>Download full recap ↓</button><button onClick={() => downloadCard(index)}>Download this story card ↓</button></div><button className="studio-bulk" onClick={downloadAll}>Download all story slides ↓</button></div>
       <div className="studio-field"><label>STORY NAVIGATION</label><div className="studio-options"><button onClick={() => setIndex(0)}>Start from beginning</button><button onClick={() => setIndex(slides.length - 1)}>Jump to finale</button></div></div>
       <div className="studio-note">Use ← and → on your keyboard, swipe on touch screens, or use the navigation controls. Exports are vector SVG files and remain sharp at any size.</div>
     </aside>
