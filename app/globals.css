@@ -162,3 +162,7 @@ footer{border-top:1px solid var(--line);padding:25px 0;display:flex;justify-cont
 .story-art.theme-blue .story-kicker,.story-art.theme-blue .story-copy h2 em,.story-art.theme-blue .story-metric{color:#8ecbff}
 .story-art.theme-sunset .story-kicker,.story-art.theme-sunset .story-copy h2 em,.story-art.theme-sunset .story-metric{color:#ffad83}
 .story-art.theme-mono .story-kicker,.story-art.theme-mono .story-copy h2 em,.story-art.theme-mono .story-metric{color:#f1f2f4}
+
+.studio-bulk{border:1px solid #303541;border-radius:5px;background:transparent;color:#bfc5d0;padding:10px 12px;font:600 10px Manrope;cursor:pointer}
+.studio-bulk:hover{border-color:var(--lime);color:var(--lime)}
+@media(max-width:600px){.studio-bulk{width:100%}}
