@@ -806,3 +806,8 @@ button,input,select,textarea{font:inherit}
 .story-create-link{display:block;width:max-content;max-width:100%;margin:0 auto;color:var(--lime);font-size:10px;font-weight:700;letter-spacing:.045em;text-decoration:none;text-align:center;transition:color .2s ease,opacity .2s ease}
 .story-create-link:hover{color:#fff;text-decoration:underline}
 @media(max-width:600px){.story-create-link{font-size:9px;margin-top:1px}}
+
+
+/* Printed destination on the final downloadable summary card. */
+.story-art.has-summary .summary-site-link{position:relative;z-index:1;display:block;width:fit-content;max-width:100%;margin:0 0 1.5%;color:#c5f467;font:700 clamp(8px,.72cqh,12px) "DM Mono",monospace;letter-spacing:.035em;text-decoration:none;overflow-wrap:anywhere}
+.story-art.theme-violet.has-summary .summary-site-link{color:#b8a2ff}.story-art.theme-blue.has-summary .summary-site-link{color:#8ecbff}.story-art.theme-sunset.has-summary .summary-site-link{color:#ffad83}.story-art.theme-mono.has-summary .summary-site-link{color:#f1f2f4}
