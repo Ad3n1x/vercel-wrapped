@@ -236,6 +236,41 @@ export default function StoryExperience({ data, onClose }: Props) {
       // wrapper, data attributes, container-query context and child artwork
       // that the user sees in the preview.
       const exportRoot = preview.cloneNode(true) as HTMLDivElement;
+      exportRoot.classList.add("story-stage-export");
+      // Export styling is scoped to the cloned canvas so viewport media queries
+      // for a phone/tablet cannot shrink the actual 1080px+ downloadable file.
+      const exportStyle = document.createElement("style");
+      exportStyle.textContent = `
+        .story-stage.story-stage-export{container-type:size!important;box-sizing:border-box!important}
+        .story-stage.story-stage-export .story-art{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;box-sizing:border-box!important;gap:clamp(8px,1.5cqh,20px)!important;padding:8%!important}
+        .story-stage.story-stage-export .story-kicker{font-size:clamp(8px,.62cqh,12px)!important;line-height:1.35!important;letter-spacing:.09em!important}
+        .story-stage.story-stage-export .story-copy{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:clamp(7px,1.5cqh,16px)!important;width:100%!important;min-width:0!important;max-width:100%!important}
+        .story-stage.story-stage-export .story-copy small{font-size:clamp(8px,.68cqh,12px)!important;line-height:1.4!important}
+        .story-stage.story-stage-export .story-copy h2{width:100%!important;max-width:100%!important;font-size:clamp(22px,3.35cqh,66px)!important;line-height:1.04!important;letter-spacing:-.04em!important;overflow-wrap:anywhere!important;text-wrap:balance!important;margin:0!important}
+        .story-stage.story-stage-export .story-metric{width:100%!important;max-width:100%!important;font-size:clamp(30px,5.05cqh,96px)!important;line-height:1.02!important;overflow-wrap:anywhere!important;margin:0!important}
+        .story-stage.story-stage-export .story-copy p{width:100%!important;max-width:48ch!important;font-size:clamp(9px,.88cqh,15px)!important;line-height:1.5!important;overflow-wrap:anywhere!important;margin:0!important}
+        .story-stage.story-stage-export .story-footer{font-size:clamp(7px,.48cqh,10px)!important;line-height:1.4!important}
+        .story-stage.story-stage-export .story-art.has-summary{justify-content:flex-start!important;gap:clamp(8px,1.5cqh,16px)!important}
+        .story-stage.story-stage-export .story-art.has-summary .story-copy{flex:0 0 auto!important}
+        .story-stage.story-stage-export .story-art.has-summary .story-copy h2{font-size:clamp(20px,2.85cqh,54px)!important}
+        .story-stage.story-stage-export .story-art.has-summary .story-metric{font-size:clamp(25px,4.15cqh,68px)!important}
+        .story-stage.story-stage-export .summary-metrics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;flex:1 1 auto!important;min-height:0!important;align-content:stretch!important;gap:clamp(5px,.9cqw,12px)!important}
+        .story-stage.story-stage-export .summary-metric{display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;min-height:0!important;overflow:hidden!important;padding:clamp(6px,1.2cqw,14px)!important;gap:clamp(4px,.6cqh,8px)!important;box-sizing:border-box!important}
+        .story-stage.story-stage-export .summary-metric small{font-size:clamp(7px,.62cqh,11px)!important;line-height:1.3!important;overflow-wrap:anywhere!important}
+        .story-stage.story-stage-export .summary-metric strong{font-size:clamp(12px,1.55cqh,26px)!important;line-height:1.12!important;overflow-wrap:anywhere!important}
+        .story-stage.story-stage-export .summary-note{flex:0 0 auto!important;max-width:60ch!important;font-size:clamp(8px,.78cqh,13px)!important;line-height:1.45!important;overflow-wrap:anywhere!important}
+        .story-stage.story-stage-export .story-art.card-bento:not(.has-summary) .story-copy h2{font-size:clamp(22px,3.05cqh,58px)!important}
+        .story-stage.story-stage-export .story-art.card-bento:not(.has-summary) .story-metric{font-size:clamp(30px,4.7cqh,88px)!important}
+        .story-stage.story-stage-export .story-art.card-headline:not(.has-summary) .story-copy h2{font-size:clamp(24px,3.7cqh,70px)!important}
+        .story-stage.story-stage-export .story-art.card-headline:not(.has-summary) .story-metric{font-size:clamp(32px,5cqh,92px)!important}
+        .story-stage.story-stage-export .story-art.card-poster .story-copy h2{font-size:clamp(22px,3.25cqh,62px)!important}
+        .story-stage.story-stage-export .story-art.card-poster .story-metric{font-size:clamp(28px,4.85cqh,90px)!important}
+        .story-stage.story-stage-export .story-art.card-poster.has-summary .story-copy h2{font-size:clamp(20px,2.75cqh,52px)!important}
+        .story-stage.story-stage-export .story-art.card-poster.has-summary .story-metric{font-size:clamp(24px,3.9cqh,64px)!important}
+        .story-stage.story-stage-export .story-art.card-poster.has-summary .summary-metric small{font-size:clamp(6px,.58cqh,10px)!important}
+        .story-stage.story-stage-export .story-art.card-poster.has-summary .summary-metric strong{font-size:clamp(11px,1.45cqh,24px)!important}
+      `;
+      document.head.appendChild(exportStyle);
       Object.assign(exportRoot.style, {
         position: "fixed",
         left: "0",
@@ -326,6 +361,7 @@ export default function StoryExperience({ data, onClose }: Props) {
         window.alert("The card could not be exported. Please try again after the preview finishes loading.");
       } finally {
         exportRoot.remove();
+        exportStyle.remove();
       }
     };
     if (index !== targetIndex) {
