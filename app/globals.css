@@ -509,3 +509,30 @@ footer{border-top:1px solid var(--line);padding:25px 0;display:flex;justify-cont
 .hero .actions{align-items:flex-start}
 .hero .secure{max-width:240px;line-height:1.5}
 .hero .primary{min-height:50px}
+
+
+/* Poster composition: reserve clear zones for the headline, metrics and footer. */
+.story-art.card-poster:not(.has-summary){justify-content:space-between;gap:clamp(12px,2.4cqh,24px)}
+.story-art.card-poster:not(.has-summary) .story-copy{margin:auto 0 0;display:flex;flex-direction:column;align-items:flex-start;gap:clamp(8px,1.8cqh,18px);width:100%;min-width:0;padding:7% 9% 5%}
+.story-art.card-poster:not(.has-summary) .story-copy h2{width:100%;max-width:100%;font-size:clamp(22px,6.4cqw,58px);line-height:1.04;overflow-wrap:anywhere;text-wrap:balance}
+.story-art.card-poster:not(.has-summary) .story-metric{font-size:clamp(28px,9cqw,76px);line-height:1.02;overflow-wrap:anywhere}
+.story-art.card-poster:not(.has-summary) .story-copy p{font-size:clamp(9px,1.9cqw,13px);line-height:1.5;max-width:46ch}
+.story-art.card-poster.has-summary{display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(7px,1.4cqh,14px);padding:0}
+.story-art.card-poster.has-summary .story-copy{flex:0 0 auto;min-width:0;padding:5% 8% 1%;gap:clamp(6px,1.1cqh,12px)}
+.story-art.card-poster.has-summary .story-copy h2{max-width:100%;font-size:clamp(20px,5.4cqw,48px);line-height:1.04;overflow-wrap:anywhere;text-wrap:balance}
+.story-art.card-poster.has-summary .story-metric{font-size:clamp(26px,8cqw,62px);line-height:1.02}
+.story-art.card-poster.has-summary .summary-metrics{flex:1 1 0;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:clamp(4px,.8cqw,8px);margin:0 8%;align-content:stretch}
+.story-art.card-poster.has-summary .summary-metric{min-width:0;min-height:0;padding:clamp(5px,1.2cqw,10px);overflow:hidden;display:flex;justify-content:center;gap:4px}
+.story-art.card-poster.has-summary .summary-metric small{font-size:clamp(6px,1.35cqw,9px);line-height:1.25;overflow-wrap:anywhere;color:#fff!important}
+.story-art.card-poster.has-summary .summary-metric strong{font-size:clamp(11px,3cqw,22px);line-height:1.1;overflow-wrap:anywhere;color:#fff!important}
+.story-art.card-poster.has-summary .summary-note{flex:0 0 auto;margin:0 8%;font-size:clamp(8px,1.7cqw,11px);line-height:1.4;color:#fff!important}
+.story-art.card-poster.has-summary .story-footer{flex:0 0 auto;margin:0 8% 5%;color:#fff!important}
+@media(max-width:680px){
+ .story-art.card-poster.has-summary{gap:clamp(5px,1cqh,9px)}
+ .story-art.card-poster.has-summary .story-copy{padding:6% 8% 0}
+ .story-art.card-poster.has-summary .story-copy h2{font-size:clamp(18px,5.8cqw,34px)}
+ .story-art.card-poster.has-summary .summary-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .story-art.card-poster.has-summary .summary-metric{padding:4px}
+ .story-art.card-poster.has-summary .summary-metric small{font-size:clamp(5px,1.45cqw,7px)}
+ .story-art.card-poster.has-summary .summary-metric strong{font-size:clamp(10px,2.9cqw,16px)}
+}
