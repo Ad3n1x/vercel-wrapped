@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toJpeg, toPng, toSvg } from "html-to-image";
-import { jsPDF } from "jspdf";
 
 type Summary = {
   year: number;
@@ -15,7 +14,7 @@ type Summary = {
 };
 type Props = { data: Summary; onClose: () => void };
 type Layout = "story" | "square" | "landscape" | "portrait" | "classic" | "print" | "custom";
-type ExportFormat = "png" | "jpg" | "svg" | "pdf";
+type ExportFormat = "png" | "jpg" | "svg";
 type CardStyle = "og" | "bento" | "headline" | "poster";
 type Theme = "lime" | "violet" | "blue" | "sunset" | "mono";
 type Slide = { kicker: string; eyebrow: string; title: string; metric: string; description: string; footer: string; summary?: Array<{ label: string; value: string }> };
@@ -266,12 +265,6 @@ export default function StoryExperience({ data, onClose }: Props) {
           return;
         }
         const dataUrl = exportFormat === "jpg" ? await toJpeg(node, { ...options, quality: .96 }) : await toPng(node, options);
-        if (exportFormat === "pdf") {
-          const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
-          pdf.addImage(dataUrl, "PNG", 0, 0, 210, 297, undefined, "FAST");
-          pdf.save(filename + ".pdf");
-          return;
-        }
         const link = document.createElement("a");
         link.href = dataUrl;
         link.download = filename + "." + exportFormat;
@@ -290,7 +283,7 @@ export default function StoryExperience({ data, onClose }: Props) {
     await exportArtwork();
   };
 
-  const layoutLabel: Record<Layout, string> = { story: "Story · 9:16", portrait: "Portrait · 4:5", square: "Square · 1:1", landscape: "Landscape · 16:9", classic: "Classic · 3:2", print: "A4 · Print", custom: "Custom size" };
+  const layoutLabel: Record<Layout, string> = { story: "Story · 9:16", portrait: "Portrait · 4:5", square: "Square · 1:1", landscape: "Landscape · 16:9", classic: "Classic · 3:2", print: "A4 · Image", custom: "Custom size" };
 
   return <div className="story-overlay" role="dialog" aria-modal="true" aria-label="Vercel Wrapped story and layout studio">
     <div className="story-main">
@@ -312,7 +305,7 @@ export default function StoryExperience({ data, onClose }: Props) {
       <div className="studio-dimensions">{exportWidth} × {exportHeight} px <span>· { (exportWidth / exportHeight).toFixed(2) }:1 ratio</span></div></div>
       <div className="studio-field"><label>2. CARD DESIGN</label><div className="studio-options studio-presets">{([{key:"og",label:"OG · Glass"},{key:"bento",label:"Bento"},{key:"headline",label:"Headline"},{key:"poster",label:"Poster"}] as {key:CardStyle;label:string}[]).map((item) => <button key={item.key} className={cardStyle === item.key ? "selected" : ""} onClick={() => setCardStyle(item.key)}>{item.label}</button>)}</div><p className="studio-hint">Each design changes the card layout, headline and supporting copy.</p></div>
       <div className="studio-field"><label>3. LOOK & FEEL</label><div className="theme-picker">{(["lime","violet","blue","sunset","mono"] as Theme[]).map((key) => <button key={key} aria-label={key + " theme"} title={key} className={`${key} ${theme === key ? "selected" : ""}`} onClick={() => setTheme(key)}><span /></button>)}</div></div>
-      <div className="studio-field"><label>4. FILE TYPE</label><div className="format-picker">{(["png","jpg","svg","pdf"] as ExportFormat[]).map((format) => <button key={format} className={exportFormat === format ? "selected" : ""} onClick={() => setExportFormat(format)}>{format.toUpperCase()}</button>)}</div><p className="studio-hint">PNG for crisp graphics · JPG for smaller files · SVG for scalable vector artwork · PDF for true A4 printing</p></div>
+      <div className="studio-field"><label>4. FILE TYPE</label><div className="format-picker">{(["png","jpg","svg"] as ExportFormat[]).map((format) => <button key={format} className={exportFormat === format ? "selected" : ""} onClick={() => setExportFormat(format)}>{format.toUpperCase()}</button>)}</div><p className="studio-hint">PNG for crisp graphics · JPG for smaller files · SVG for scalable vector artwork. A4 downloads as a full-resolution image at the exact A4 ratio.</p></div>
       <div className="studio-downloads"><button className="studio-primary" onClick={() => downloadCard(summaryIndex)}><span>Download final summary card</span><small>All 10 story moments · one shareable image</small><b>↓</b></button><button className="studio-secondary" onClick={() => setIndex(summaryIndex)}>Preview final card <span>↗</span></button><button className="studio-share" onClick={shareSummary} aria-label="Share your Vercel Wrapped summary"><span aria-hidden="true">↗</span> Share your Wrapped</button></div>
       <div className="studio-navigation"><label>STORY CONTROLS</label><div><button onClick={() => setIndex(0)}>First slide</button><button onClick={() => setIndex(slides.length - 1)}>Final slide</button></div></div>
       <p className="studio-note">Tip: use the arrow keys, swipe, or the buttons under the preview to move through your recap.</p>
