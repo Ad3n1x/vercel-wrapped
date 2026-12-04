@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readIntegrationSessionCookieValue, requestIntegrationAccessToken, integrationSessionCookie } from "@/lib/vercel-integration";
+import { createIntegrationSessionCookieValue, readIntegrationSessionCookieValue, requestIntegrationAccessToken, integrationSessionCookie } from "@/lib/vercel-integration";
 
 type VercelDeployment = {
   name?: string;
@@ -65,17 +65,19 @@ export async function GET(request: NextRequest) {
           userId?: string;
           teamId?: string | null;
           status?: string;
+          integration?: { status?: string; slug?: string };
           disabledAt?: number;
           deletedAt?: number;
         }>
       : [];
     const existing = configurations.find((item) =>
       item.id?.startsWith("icfg_") &&
-      (item.slug === "vercel-2-wrapped" || item.integrationId === "oac_lgWgR2vi3NOVH7iG5ng6nUt8") &&
+      (item.slug === "vercel-2-wrapped" || item.integration?.slug === "vercel-2-wrapped" || item.integrationId === "oac_lgWgR2vi3NOVH7iG5ng6nUt8") &&
       (!item.userId || !user.sub || item.userId === user.sub) &&
       !item.disabledAt &&
       !item.deletedAt &&
-      (!item.status || item.status === "ready" || item.status === "resumed")
+      (!item.status || item.status === "ready" || item.status === "resumed") &&
+      (!item.integration?.status || item.integration.status === "ready" || item.integration.status === "resumed")
     );
 
     if (existing?.id) {
@@ -218,7 +220,6 @@ export async function GET(request: NextRequest) {
     rhythm,
   });
   if (discoveredExistingInstallation) {
-    const { createIntegrationSessionCookieValue } = await import("@/lib/vercel-integration");
     response.cookies.set(integrationSessionCookie.name, createIntegrationSessionCookieValue(installation), {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
