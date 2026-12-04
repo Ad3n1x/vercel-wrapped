@@ -216,7 +216,7 @@ export default function Home() {
           <p className="foot">Made for the people who ship. <button onClick={() => window.print()}>Print recap ↗</button></p>
         </section>
       )}
-      <footer><span>VERCEL WRAPPED</span><span>INDEPENDENT COMMUNITY PROJECT · NOT AFFILIATED WITH VERCEL</span><a className="footer-create-link" href="/">Create your own Vercel Wrapped ↗</a></footer>
+      <footer><span>VERCEL WRAPPED</span><span>INDEPENDENT COMMUNITY PROJECT · NOT AFFILIATED WITH VERCEL</span></footer>
     </main>
   );
 }
