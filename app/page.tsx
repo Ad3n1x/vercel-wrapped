@@ -1,4 +1,4 @@
- "use client";
+"use client";
 import { useEffect, useState } from "react";
 type Summary = {
   year: number;
@@ -36,12 +36,18 @@ export default function Home() {
         setError(baseMessage);
       }
     }
+
     fetch("/api/wrapped")
       .then(async (response) => {
         if (response.status === 401) return;
         const json = await response.json();
         if (!response.ok) throw new Error(json.error || "Could not load your Wrapped.");
         setData(json);
+        setError("");
+        // A successful authenticated response takes precedence over any stale OAuth error in the URL.
+        if (window.location.search) {
+          window.history.replaceState(null, "", window.location.pathname);
+        }
       })
       .catch((reason) => setError(reason.message))
       .finally(() => setLoading(false));
