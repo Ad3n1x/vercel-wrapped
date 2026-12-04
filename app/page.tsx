@@ -85,6 +85,25 @@ export default function Home() {
     return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
   }, [data]);
 
+  if (loading && !data) {
+    return (
+      <main className="shell loading-shell" aria-live="polite" aria-busy="true">
+        <nav className="nav">
+          <a className="brand" href="/">vercel<span>wrapped</span><i>®</i></a>
+          <span className="navnote">YOUR YEAR, DEPLOYED.</span>
+        </nav>
+        <section className="loading-screen">
+          <span className="eyebrow"><b /> CONNECTING TO VERCEL</span>
+          <div className="loading-orbit"><span>V</span></div>
+          <h1>Preparing your<br /><em>year in review.</em></h1>
+          <p className="lead">Checking your Vercel account and loading your Wrapped experience.</p>
+          <div className="loading-track"><span /></div>
+          <small>THIS CAN TAKE A FEW SECONDS</small>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main className="shell">
       <nav className="nav">
@@ -96,12 +115,12 @@ export default function Home() {
           <div className="eyebrow"><b /> THE DEVELOPER RECAP YOU DIDN'T KNOW YOU NEEDED</div>
           {integrationRequired ? <>
             <h1>One last<br /><em>connection.</em></h1>
-            <p className="lead">Your Vercel identity is connected. Install Vercel Wrapped to grant read-only access to your projects and deployment history.</p>
-            <div className="actions"><button onClick={connectIntegration} className="primary">Connect Vercel Wrapped <span>↗</span></button><span className="secure">↳ Read-only access · You can revoke access at any time</span></div>
+            <p className="lead">Connect your Vercel account and approve the read-only Wrapped integration in one guided setup. Your projects and deployment history stay under your control.</p>
+            <div className="actions"><button onClick={connectIntegration} className="primary">Continue setup <span>↗</span></button><span className="secure">↳ Read-only access · You can revoke access at any time</span></div>
           </> : <>
             <h1>Your year<br />in <em>deployments.</em></h1>
             <p className="lead">A personal highlight reel of everything you shipped on Vercel. Projects, deployments, momentum — all in one place.</p>
-            <div className="actions"><button onClick={login} className="primary">Continue with Vercel <span>↗</span></button><span className="secure">↳ Secure Vercel sign-in · Read-only access</span></div>
+            <div className="actions"><button onClick={login} className="primary">Connect Vercel <span>↗</span></button><span className="secure">↳ Account sign-in + read-only integration</span></div>
           </>}
           {error && <p className="error" role="alert">{error}</p>}
           {loading && <p className="loading-note">Preparing your recap…</p>}
@@ -125,7 +144,7 @@ export default function Home() {
           </div>
 
           <div className="wrapped-cover">
-            <div className="cover-copy"><span className="cover-kicker">THE YEAR IN REVIEW · {year}</span><h1>You made<br />things <em>ship.</em></h1><p>Your Vercel year, told through the projects you built and the deployments you launched.</p></div>
+            <div className="cover-copy"><span className="cover-kicker">THE YEAR IN REVIEW · {year}</span><h1>You made<br />things <em>ship.</em></h1><p>Connect your Vercel account, approve the read-only integration, and get your projects and deployment story in one place.</p></div>
             <div className="cover-orbit" aria-hidden="true"><span>V</span><i /><b /></div>
             <div className="cover-index"><span>VERCEL WRAPPED</span><span>01 — {String(year).slice(-2)}</span></div>
           </div>
