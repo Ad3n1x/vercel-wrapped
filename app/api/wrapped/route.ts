@@ -32,16 +32,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Sign in with Vercel to view your Wrapped." }, { status: 401 });
   }
 
-  const installation = readIntegrationSessionCookieValue(
-    request.cookies.get(integrationSessionCookie.name)?.value,
-  );
-  if (!installation) {
-    return NextResponse.json({
-      error: "Your Vercel identity is connected. Install Vercel Wrapped from the Vercel Integrations page to grant read-only project and deployment access.",
-      integrationRequired: true,
-    }, { status: 403 });
-  }
-
   const base = "https://api.vercel.com";
   const userResult = await getJson(`${base}/login/oauth/userinfo`, identityToken, "POST");
   if (!userResult.response.ok) {
@@ -51,19 +41,71 @@ export async function GET(request: NextRequest) {
     );
   }
 
+  const user = userResult.data as {
+    sub?: string; name?: string; preferred_username?: string; picture?: string; email?: string;
+  };
+  let installation = readIntegrationSessionCookieValue(
+    request.cookies.get(integrationSessionCookie.name)?.value,
+  );
+  let discoveredExistingInstallation = false;
+
+  // The user may already have installed Wrapped before signing in here.
+  // Resolve that existing account-level installation instead of sending them
+  // through the install flow again just because this browser lacks our cookie.
+  if (!installation) {
+    const configurationsResult = await getJson(
+      `${base}/v1/integrations/configurations?view=account`,
+      identityToken,
+    );
+    const configurations = Array.isArray(configurationsResult.data.configurations)
+      ? configurationsResult.data.configurations as Array<{
+          id?: string;
+          slug?: string;
+          integrationId?: string;
+          userId?: string;
+          teamId?: string | null;
+          status?: string;
+          disabledAt?: number;
+          deletedAt?: number;
+        }>
+      : [];
+    const existing = configurations.find((item) =>
+      item.id?.startsWith("icfg_") &&
+      (item.slug === "vercel-2-wrapped" || item.integrationId === "oac_lgWgR2vi3NOVH7iG5ng6nUt8") &&
+      (!item.userId || !user.sub || item.userId === user.sub) &&
+      !item.disabledAt &&
+      !item.deletedAt &&
+      (!item.status || item.status === "ready" || item.status === "resumed")
+    );
+
+    if (existing?.id) {
+      installation = {
+        installationId: existing.id,
+        teamId: existing.teamId || null,
+        createdAt: Date.now(),
+      };
+      discoveredExistingInstallation = true;
+    }
+  }
+
+  if (!installation) {
+    return NextResponse.json({
+      error: "Your Vercel account is connected, but Vercel Wrapped is not installed for this account yet.",
+      integrationRequired: true,
+    }, { status: 403 });
+  }
+
   let integrationToken: string;
   try {
     integrationToken = await requestIntegrationAccessToken(installation.installationId);
   } catch {
     return NextResponse.json({
-      error: "Vercel could not authorise this integration installation. Reinstall Vercel Wrapped and approve its read-only permissions.",
-      integrationRequired: true,
+      error: discoveredExistingInstallation
+        ? "Vercel Wrapped is already installed, but Vercel did not authorize its existing installation. Check the integration permissions in Vercel before reinstalling."
+        : "Vercel could not authorize this integration installation. Check its read-only permissions in Vercel.",
+      integrationRequired: false,
     }, { status: 403 });
   }
-
-  const user = userResult.data as {
-    sub?: string; name?: string; preferred_username?: string; picture?: string; email?: string;
-  };
 
   const year = new Date().getUTCFullYear();
   const since = Date.UTC(year, 0, 1);
@@ -156,7 +198,7 @@ export async function GET(request: NextRequest) {
   const failed = deployments.filter((item) => item.readyState === "ERROR" || item.state === "ERROR").length;
   const production = deployments.filter((item) => item.target === "production").length;
 
-  return NextResponse.json({
+  const response = NextResponse.json({
     year,
     user: {
       name: user.name || user.preferred_username || "",
@@ -175,4 +217,15 @@ export async function GET(request: NextRequest) {
     monthlyActivity: monthlyCounts,
     rhythm,
   });
+  if (discoveredExistingInstallation) {
+    const { createIntegrationSessionCookieValue } = await import("@/lib/vercel-integration");
+    response.cookies.set(integrationSessionCookie.name, createIntegrationSessionCookieValue(installation), {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: integrationSessionCookie.maxAge,
+      path: "/",
+    });
+  }
+  return response;
 }
