@@ -10,7 +10,7 @@ type Summary = {
   projects: Array<{ name: string; framework: string; url?: string; deployments: number }>;
   topProject?: string;
   monthlyActivity: Array<{ month: string; deployments: number }>;
-  rhythm: { activeDays: number; activeMonths: number; busiestMonth: string };
+  rhythm: { activeDays: number; activeMonths: number; busiestMonth: string; busiestDay?: string; longestStreak?: number };
 };
 
 const authErrors: Record<string, string> = {
@@ -73,7 +73,7 @@ export default function Home() {
   const login = () => { window.location.href = "/api/auth/login"; };
   const connectIntegration = () => { window.location.href = "/api/integrations/vercel/install"; };
   const year = data?.year || new Date().getFullYear();
-  const successRate = data && data.totals.deployments ? data.totals.ready / data.totals.deployments * 100 : 0;
+  const successRate = data && data.totals.deployments ? data.totals.ready / Math.max(1, data.totals.ready + data.totals.failed) * 100 : 0;
   const productionShare = data && data.totals.deployments ? data.totals.production / data.totals.deployments * 100 : 0;
   const frameworks = useMemo(() => {
     if (!data) return [];
