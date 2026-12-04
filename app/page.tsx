@@ -8,6 +8,8 @@ type Summary = {
   totals: { projects: number; deployments: number; production: number; ready: number; failed: number };
   projects: Array<{ name: string; framework: string; url?: string; deployments: number }>;
   topProject?: string;
+  monthlyActivity: Array<{ month: string; deployments: number }>;
+  rhythm: { activeDays: number; activeMonths: number; busiestMonth: string };
 };
 
 const authErrors: Record<string, string> = {
@@ -159,7 +161,25 @@ export default function Home() {
             </article>
           </div>
 
-          <div className="section-heading projects-heading"><div><span>03 / THE LINEUP</span><h2>Projects you put in motion.</h2></div><span className="project-count">{data.projects.length} TOTAL</span></div>
+
+          <div className="section-heading"><div><span>03 / YOUR SHIPPING RHYTHM</span><h2>When you made things happen.</h2></div><p>A month-by-month view of your Vercel activity.</p></div>
+          <article className="rhythm-card">
+            <div className="rhythm-summary">
+              <div><small>BUSIEST MONTH</small><strong>{data.rhythm.busiestMonth || "—"}</strong></div>
+              <div><small>ACTIVE DAYS</small><strong>{number(data.rhythm.activeDays)}</strong></div>
+              <div><small>ACTIVE MONTHS</small><strong>{number(data.rhythm.activeMonths)}<i> / 12</i></strong></div>
+            </div>
+            <div className="activity-chart" role="img" aria-label={data.monthlyActivity.map((item) => item.month + ": " + item.deployments + " deployments").join(", ")}>
+              {data.monthlyActivity.map((item) => <div className="activity-month" key={item.month} title={item.month + ": " + item.deployments + " deployments"}>
+                <div className="activity-track"><span style={{ height: Math.max(4, item.deployments / Math.max(1, ...data.monthlyActivity.map((entry) => entry.deployments)) * 100) + "%" }} /></div>
+                <small>{item.month.slice(0, 3)}</small>
+                <b>{item.deployments}</b>
+              </div>)}
+            </div>
+            <p className="rhythm-footnote">Based on deployment creation dates returned by Vercel for {year}. Months with no deployments remain visible.</p>
+          </article>
+
+          <div className="section-heading projects-heading"><div><span>04 / THE LINEUP</span><h2>Projects you put in motion.</h2></div><span className="project-count">{data.projects.length} TOTAL</span></div>
           <div className="project-grid">
             {data.projects.map((project, index) => <article className="project-card" key={project.name}>
               <div className="project-card-top"><span className="project-number">{String(index + 1).padStart(2, "0")}</span><span className="project-symbol">{index % 3 === 0 ? "✳" : index % 3 === 1 ? "◈" : "⌘"}</span></div>
