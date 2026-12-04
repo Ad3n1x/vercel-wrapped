@@ -32,4 +32,72 @@ footer{border-top:1px solid var(--line);padding:25px 0;display:flex;justify-cont
 .activity-month b{font:8px 'DM Mono',monospace;color:#d8dce4}
 .rhythm-footnote{font-size:10px;color:var(--muted);line-height:1.6;margin:18px 0 0}
 @media(max-width:600px){.rhythm-card{padding:16px 12px}.rhythm-summary{gap:8px}.rhythm-summary small{font-size:7px}.rhythm-summary strong{font-size:19px}.activity-chart{gap:4px;height:155px}.activity-track{height:92px}.activity-month small,.activity-month b{font-size:7px}}
-@media print{.rhythm-card{background:#fff;border-color:#ddd}.rhythm-summary strong,.activity-month b{color:#111}.activity-track{background:#eee}.rhythm-footnote{color:#555}}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+  :root{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;color:#111;font-size:9px}
+  .shell{width:100%;max-width:none;margin:0}
+  .nav,.logout,footer,.foot button,.closing-card button{display:none!important}
+  .dashboard{padding:0}
+  .profile{margin:0 0 7mm;gap:8px}
+  .profile img{width:26px;height:26px}
+  .profile h2{font-size:11px;margin:1px 0}
+  .profile span,.profile small{font-size:7px}
+  .eyebrow{font-size:7px}
+  .wrapped-cover{min-height:42mm;padding:8mm;border-radius:5px;background:#fff;border:1px solid #ccc;break-inside:avoid}
+  .cover-copy{max-width:72%}
+  .cover-kicker,.cover-index{font-size:6px}
+  .wrapped-cover h1{font-size:32px;line-height:.98;margin:6px 0}
+  .cover-copy p{font-size:8px;line-height:1.4;color:#444;max-width:75mm}
+  .cover-orbit{display:none}
+  .cover-index{left:8mm;right:8mm;bottom:4mm}
+  .section-heading{margin:7mm 0 3mm;gap:8px}
+  .section-heading>div>span{font-size:6px}
+  .section-heading h2{font-size:15px;margin:2px 0 0}
+  .section-heading>p{font-size:7px}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .stat-card{min-height:25mm;padding:7px;border-radius:4px;break-inside:avoid}
+  .stat-card small{font-size:6px}
+  .stat-card strong{font-size:22px;letter-spacing:-1px}
+  .stat-note{font-size:6px}
+  .card-mark{font-size:6px;right:6px;top:5px}
+  .highlight-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .highlight-card{min-height:31mm;padding:8px;border-radius:4px;break-inside:avoid}
+  .card-topline{font-size:6px}
+  .card-topline>span{font-size:11px}
+  .highlight-card h3{font-size:14px;margin:4px 0}
+  .highlight-card p{font-size:7px;line-height:1.35}
+  .highlight-footer{font-size:6px;padding-top:5px}
+  .progress-ring{width:48px;height:48px}
+  .progress-ring:before{inset:4px}
+  .progress-ring strong{font-size:11px}
+  .ring-wrap{gap:9px}
+  .big-percent{font-size:30px;letter-spacing:-2px}
+  .meter{height:4px;margin:7px 0}
+  .framework-row{padding:4px 0;font-size:7px}
+  .framework-row b{font-size:6px}
+  .rhythm-card{padding:8px;border-radius:4px;background:#fff;border-color:#ccc;break-inside:avoid}
+  .rhythm-summary{gap:8px;padding-bottom:6px}
+  .rhythm-summary small{font-size:6px}
+  .rhythm-summary strong{font-size:15px}
+  .activity-chart{height:24mm;gap:5px;padding-top:5px}
+  .activity-track{height:15mm;width:5mm;background:#eee}
+  .activity-month{gap:3px}
+  .activity-month small,.activity-month b{font-size:5px;color:#333}
+  .rhythm-footnote{font-size:6px;margin-top:5px;color:#555}
+  .project-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .project-card{min-height:26mm;padding:7px;border-radius:4px;background:#fff;border-color:#ccc;break-inside:avoid}
+  .project-number{font-size:6px}
+  .project-symbol{font-size:12px;color:#333}
+  .project-card h3{font-size:10px;margin:6px 0}
+  .project-meta{font-size:6px;color:#555;gap:4px}
+  .project-meta b{color:#222}
+  .project-link{font-size:5px;margin-top:6px;padding-top:4px;color:#222}
+  .closing-card{margin-top:6mm;padding:7mm;border-radius:4px;background:#eee;break-inside:avoid}
+  .closing-card>span{font-size:6px}
+  .closing-card h2{font-size:19px;line-height:1.1;margin:5px 0 0;color:#111}
+  .closing-card h2 em{color:#444}
+  .foot{font-size:7px;margin-top:4mm;color:#555}
+  .wrapped-cover,.stat-card,.highlight-card,.rhythm-card,.project-card,.closing-card{box-shadow:none}
+  .stat-card,.highlight-card,.rhythm-card,.project-card,.closing-card{break-inside:avoid}
+}
