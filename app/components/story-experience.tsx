@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toJpeg, toPng, toSvg } from "html-to-image";
 
 type Summary = {
   year: number;
@@ -30,6 +31,7 @@ export default function StoryExperience({ data, onClose }: Props) {
   const [cardStyle, setCardStyle] = useState<CardStyle>("og");
   const [theme, setTheme] = useState<Theme>("lime");
   const touchStart = useRef<number | null>(null);
+  const artworkRef = useRef<HTMLDivElement>(null);
   const slides = useMemo<Slide[]>(() => {
     const busiest = data.monthlyActivity.reduce((best, item) => item.deployments > best.deployments ? item : best, data.monthlyActivity[0] || { month: "—", deployments: 0 });
     const top = data.projects[0];
@@ -225,128 +227,50 @@ export default function StoryExperience({ data, onClose }: Props) {
     }
   };
 
-  const downloadCard = (targetIndex: number) => {
-    const item = styleSlide(slides[targetIndex], targetIndex);
-    const width = exportWidth, height = exportHeight;
-    const unit = Math.min(width, height);
-    const margin = Math.min(width * .085, unit * .085);
-    const colors: Record<Theme, { bg: string; panel: string; accent: string; muted: string }> = {
-      lime: { bg: "#10150f", panel: "#1b2418", accent: "#c5f467", muted: "#aab49e" },
-      violet: { bg: "#171321", panel: "#252035", accent: "#b8a2ff", muted: "#b9b0cc" },
-      blue: { bg: "#101923", panel: "#1c2a37", accent: "#8ecbff", muted: "#a9bdcc" },
-      sunset: { bg: "#211611", panel: "#302019", accent: "#ffad83", muted: "#cbb2a6" },
-      mono: { bg: "#111318", panel: "#22252c", accent: "#f1f2f4", muted: "#a6aab2" },
-    };
-    const c = colors[theme];
-    const title = item.title.replace(/<\/?em>/g, "");
-    const maxChars = Math.max(12, Math.floor((width * .82) / (unit * .052)));
-    const wrap = (value: string, limit: number) => {
-      const words = value.split(/\s+/);
-      const lines: string[] = [];
-      let line = "";
-      for (const word of words) {
-        if ((line + " " + word).trim().length > limit && line) { lines.push(line); line = word; }
-        else line = (line + " " + word).trim();
+  const downloadCard = async (targetIndex: number) => {
+    const exportArtwork = async () => {
+      const node = artworkRef.current;
+      if (!node) return;
+      try {
+        if (document.fonts?.ready) await document.fonts.ready;
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const options = {
+          width: exportWidth,
+          height: exportHeight,
+          canvasWidth: exportWidth,
+          canvasHeight: exportHeight,
+          pixelRatio: 1,
+          backgroundColor: theme === "mono" ? "#111318" : theme === "violet" ? "#171321" : theme === "blue" ? "#101923" : theme === "sunset" ? "#211611" : "#10150f",
+          cacheBust: true,
+        };
+        const filename = "vercel-wrapped-" + data.year + "-" + cardStyle + "-" + layout + "-" + String(targetIndex + 1).padStart(2, "0");
+        if (exportFormat === "svg") {
+          const svgUrl = await toSvg(node, options);
+          const link = document.createElement("a");
+          link.href = svgUrl;
+          link.download = filename + ".svg";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          return;
+        }
+        const dataUrl = exportFormat === "jpg" ? await toJpeg(node, { ...options, quality: .96 }) : await toPng(node, options);
+        const link = document.createElement("a");
+        link.href = dataUrl;
+        link.download = filename + "." + exportFormat;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      } catch (error) {
+        console.error("Unable to export the exact story preview", error);
       }
-      if (line) lines.push(line);
-      return lines.slice(0, 3);
     };
-    const titleLines = wrap(title, maxChars);
-    const descriptionLines = wrap(item.description, cardStyle === "bento" ? 30 : Math.max(24, Math.floor((width * .82) / (unit * .018))));
-    const longestTitle = Math.max(1, ...titleLines.map((line) => line.length));
-    const fittedTitleSize = Math.min(unit * .052, (width * .82) / (longestTitle * .64));
-    const fittedDescriptionSize = Math.min(unit * .016, (width * .82) / (Math.max(1, ...descriptionLines.map((line) => line.length)) * .58));
-    const text = (value: string, x: number, y: number, size: number, fill: string, weight = 500, anchor = "start") =>
-      `<text x="${x}" y="${y}" fill="${fill}" font-family="Arial,sans-serif" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}">${escapeXml(value)}</text>`;
-    const titleMarkup = (x: number, y: number, size: number, fill = "#ffffff", lineGap = size * 1.08) =>
-      titleLines.map((line, i) => text(line, x, y + i * lineGap, size, fill, 700)).join("");
-    const descMarkup = (x: number, y: number, size: number) =>
-      descriptionLines.map((line, i) => text(line, x, y + i * size * 1.5, size, c.muted)).join("");
-    const top = text(item.kicker, margin, height * .09, unit * .018, cardStyle === "poster" ? "#ffffff" : c.accent, 700);
-    if (item.summary) {
-      const stats = item.summary;
-      const cols = width / height > 1.25 ? 3 : 2;
-      const rows = Math.ceil(stats.length / cols);
-      const gridX = margin;
-      const posterTitleSize = Math.min(unit * .047, (width * .78) / (Math.max(1, ...titleLines.map((line) => line.length)) * .64));
-      const posterTitleGap = posterTitleSize * 1.12;
-      const posterTitleY = height * .285;
-      const posterMetaSize = Math.min(unit * .011, (width * .78) / (Math.max(1, ...descriptionLines.map((line) => line.length)) * .58));
-      const posterMetaY = posterTitleY + titleLines.length * posterTitleGap + unit * .025;
-      const gridY = cardStyle === "poster" ? Math.max(height * .55, posterMetaY + descriptionLines.length * posterMetaSize * 1.5 + unit * .035) : height * .47;
-      const gridW = width - margin * 2;
-      const gridH = cardStyle === "poster" ? Math.max(height * .18, height * .89 - gridY) : height * .36;
-      const gap = unit * .018;
-      const cellW = (gridW - gap * (cols - 1)) / cols;
-      const cellH = (gridH - gap * (rows - 1)) / rows;
-      const grid = stats.map((stat, i) => {
-        const col = i % cols;
-        const row = Math.floor(i / cols);
-        const x = gridX + col * (cellW + gap);
-        const y = gridY + row * (cellH + gap);
-        const isPoster = cardStyle === "poster";
-        const fill = c.panel;
-        const labelFill = c.muted;
-        const valueFill = c.accent;
-        const tile = cardStyle === "headline"
-          ? `<line x1="${x}" y1="${y + cellH}" x2="${x + cellW}" y2="${y + cellH}" stroke="${c.accent}" stroke-opacity=".42" stroke-width="${unit*.002}"/>`
-          : `<rect x="${x}" y="${y}" width="${cellW}" height="${cellH}" rx="${unit*.014}" fill="${fill}" fill-opacity=".88" stroke="${isPoster ? c.accent : "#ffffff"}" stroke-opacity="${isPoster ? ".28" : ".08"}"/>`;
-        const labelSize = isPoster ? Math.min(unit * .013, (cellW * .82) / (Math.max(1, stat.label.length) * .58)) : unit * .013;
-        const valueSize = isPoster ? Math.min(unit * (stat.value.length > 11 ? .027 : .039), (cellW * .82) / (Math.max(1, stat.value.length) * .62)) : unit * (stat.value.length > 11 ? .027 : .039);
-        return tile + text(stat.label, x + unit*.018, y + cellH*.37, labelSize, labelFill, 700) +
-          text(stat.value, x + unit*.018, y + cellH*.72, valueSize, valueFill, 800);
-      }).join("");
-      let summaryBackdrop = "";
-      if (cardStyle === "og") summaryBackdrop = `<rect x="${margin*.65}" y="${height*.17}" width="${width-margin*1.3}" height="${height*.69}" rx="${unit*.035}" fill="${c.panel}" stroke="#ffffff" stroke-opacity=".1"/>`;
-      if (cardStyle === "bento") summaryBackdrop = `<rect x="${margin*.65}" y="${height*.17}" width="${width-margin*1.3}" height="${height*.69}" rx="${unit*.035}" fill="${c.panel}"/><rect x="${margin*.65}" y="${height*.17}" width="${(width-margin*1.3)*.42}" height="${height*.69}" rx="${unit*.035}" fill="${c.accent}" fill-opacity=".07"/>`;
-      if (cardStyle === "poster") summaryBackdrop = `<defs><linearGradient id="posterPanel" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c.accent}" stop-opacity=".24"/><stop offset="48%" stop-color="${c.panel}" stop-opacity=".98"/><stop offset="100%" stop-color="${c.bg}" stop-opacity="1"/></linearGradient></defs><rect x="0" y="${height*.43}" width="${width}" height="${height*.46}" fill="url(#posterPanel)"/><rect x="${margin}" y="${height*.425}" width="${unit*.006}" height="${height*.43}" rx="${unit*.003}" fill="${c.accent}"/>`;
-      const summaryHeading = text(item.eyebrow, margin, height*.245, unit*.016, cardStyle === "poster" ? c.accent : c.muted, 700);
-      const summaryTitle = cardStyle === "poster" ? titleMarkup(margin, posterTitleY, posterTitleSize, "#ffffff", posterTitleGap) : titleMarkup(margin, height*.325, unit*(cardStyle === "headline" ? .061 : .047), "#ffffff", unit*.054);
-      const summaryMeta = cardStyle === "poster" ? descriptionLines.map((line, i) => text(line, margin, posterMetaY + i*posterMetaSize*1.5, posterMetaSize, c.muted, 600)).join("") : descMarkup(margin, height*.425, unit*.010);
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="posterBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c.panel}"/><stop offset="55%" stop-color="${c.bg}"/><stop offset="100%" stop-color="${c.bg}"/></linearGradient></defs><rect width="100%" height="100%" fill="${cardStyle === "poster" ? "url(#posterBg)" : c.bg}"/><circle cx="${width*.86}" cy="${height*.13}" r="${unit*.34}" fill="${c.accent}" opacity=".10"/>${top}${summaryBackdrop}${summaryHeading}${summaryTitle}${summaryMeta}${grid}${text(item.footer, margin, height*.94, unit*.013, cardStyle === "poster" ? c.muted : c.muted, 600)}</svg>`;
-      saveArtwork(svg, "vercel-wrapped-" + data.year + "-final-summary-" + cardStyle + "-" + layout);
+    if (index !== targetIndex) {
+      setIndex(targetIndex);
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => { void exportArtwork(); }));
       return;
     }
-    const bottom = `${text("VERCEL WRAPPED · " + data.year, margin, height * .94, unit * .014, c.muted, 600)}${text(String(targetIndex + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0"), width - margin, height * .94, unit * .014, c.accent, 600, "end")}`;
-    let body = "";
-    if (cardStyle === "og") {
-      body = `<rect x="${margin*.7}" y="${height*.2}" width="${width-margin*1.4}" height="${height*.64}" rx="${unit*.035}" fill="${c.panel}" stroke="#ffffff" stroke-opacity=".09"/>` +
-        text(item.eyebrow, margin*1.25, height*.31, unit*.018, c.muted, 700) +
-        titleMarkup(margin*1.25, height*.40, fittedTitleSize, "#ffffff", fittedTitleSize*1.12) +
-        text(item.metric, margin*1.25, height*.68, unit*.13, c.accent, 800) +
-        descMarkup(margin*1.25, height*.76, fittedDescriptionSize);
-    } else if (cardStyle === "bento") {
-      body = `<rect x="${margin*.7}" y="${height*.19}" width="${width-margin*1.4}" height="${height*.65}" rx="${unit*.03}" fill="${c.panel}"/>` +
-        `<rect x="${margin*.7}" y="${height*.19}" width="${(width-margin*1.4)*.58}" height="${height*.65}" rx="${unit*.03}" fill="${c.accent}" fill-opacity=".09"/>` +
-        text(item.eyebrow, margin*1.2, height*.29, unit*.016, c.muted, 700) +
-        titleMarkup(margin*1.2, height*.39, Math.min(unit*.045, fittedTitleSize), "#ffffff", Math.min(unit*.045, fittedTitleSize)*1.12) +
-        text(item.metric, margin*1.2, height*.67, unit*.12, c.accent, 800) +
-        `<line x1="${width*.69}" y1="${height*.27}" x2="${width*.69}" y2="${height*.75}" stroke="#ffffff" stroke-opacity=".12"/>` +
-        descMarkup(width*.73, height*.39, fittedDescriptionSize);
-    } else if (cardStyle === "headline") {
-      body = `<circle cx="${width*.84}" cy="${height*.34}" r="${unit*.25}" fill="${c.accent}" opacity=".08"/>` +
-        text(item.eyebrow, margin, height*.28, unit*.018, c.muted, 700) +
-        titleMarkup(margin, height*.40, Math.min(unit*.065, fittedTitleSize*1.18), "#ffffff", Math.min(unit*.065, fittedTitleSize*1.18)*1.1) +
-        text(item.metric, margin, height*.70, unit*.16, c.accent, 800) +
-        descMarkup(margin, height*.79, fittedDescriptionSize);
-    } else {
-      const posterTitleSize = Math.min(unit*.061, (width*.82)/(Math.max(1,...titleLines.map((line)=>line.length))*.64));
-      const posterTitleY = height*.35;
-      const posterMetricSize = Math.min(unit*.145, (width*.82)/(Math.max(1,item.metric.length)*.62));
-      const posterMetricY = posterTitleY + titleLines.length*posterTitleSize*1.1 + unit*.13;
-      const posterDescriptionSize = Math.min(unit*.014, (width*.82)/(Math.max(1,...descriptionLines.map((line)=>line.length))*.58));
-      const posterDescriptionY = posterMetricY + posterMetricSize*.42 + unit*.07;
-      body = `<defs><linearGradient id="posterBand" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c.accent}" stop-opacity=".25"/><stop offset="58%" stop-color="${c.panel}"/><stop offset="100%" stop-color="${c.bg}"/></linearGradient></defs>` +
-        `<rect x="0" y="${height*.58}" width="${width}" height="${height*.42}" fill="url(#posterBand)"/>` +
-        `<rect x="${margin}" y="${height*.22}" width="${unit*.006}" height="${height*.57}" rx="${unit*.003}" fill="${c.accent}"/>` +
-        `<circle cx="${width*.83}" cy="${height*.22}" r="${unit*.34}" fill="${c.accent}" opacity=".12"/>` +
-        text(item.eyebrow, margin, height*.25, unit*.018, c.accent, 700) +
-        titleMarkup(margin, posterTitleY, posterTitleSize, "#ffffff", posterTitleSize*1.1) +
-        text(item.metric, margin, posterMetricY, posterMetricSize, c.accent, 800) +
-        descriptionLines.map((line, i) => text(line, margin, posterDescriptionY + i*posterDescriptionSize*1.5, posterDescriptionSize, "#ffffff", 600)).join("");
-    }
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${c.bg}"/><circle cx="${width*.86}" cy="${height*.13}" r="${unit*.34}" fill="${c.accent}" opacity=".055"/>${top}${body}${bottom}</svg>`;
-    saveArtwork(svg, "vercel-wrapped-" + data.year + "-" + cardStyle + "-" + layout + "-" + String(targetIndex + 1).padStart(2, "0"));
+    await exportArtwork();
   };
 
   const layoutLabel: Record<Layout, string> = { story: "Story · 9:16", portrait: "Portrait · 4:5", square: "Square · 1:1", landscape: "Landscape · 16:9", classic: "Classic · 3:2", print: "A4 · Print", custom: "Custom size" };
@@ -355,7 +279,7 @@ export default function StoryExperience({ data, onClose }: Props) {
     <div className="story-main">
       <div className="story-topbar"><span>VERCEL WRAPPED / {data.year}</span><button className="story-close" onClick={onClose}>Open dashboard ↗</button></div>
       <div className="story-stage" data-layout={layout} data-design={cardStyle} style={{ aspectRatio: `${exportWidth} / ${exportHeight}`, width: `min(100%, calc(var(--stage-max-height) * ${exportWidth} / ${exportHeight}))` }} onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (touchStart.current === null) return; const delta = event.changedTouches[0].clientX - touchStart.current; if (Math.abs(delta) > 45) delta < 0 ? next() : previous(); touchStart.current = null; }}>
-        <div className={`story-art theme-${theme} card-${cardStyle} ${slide.summary ? "has-summary" : ""}`}>
+        <div ref={artworkRef} className={`story-art theme-${theme} card-${cardStyle} ${slide.summary ? "has-summary" : ""}`}>
           <div className="story-kicker">{slide.kicker}</div>
           <div className={`story-copy ${slide.summary ? "has-summary-copy" : ""}`}><small>{slide.eyebrow}</small><h2>{slide.title.split(/(<em>.*?<\/em>)/g).map((part, partIndex) => part.startsWith("<em>") ? <em key={partIndex}>{part.slice(4, -5)}</em> : part)}</h2><div className="story-metric">{slide.metric}</div>{!slide.summary && <p>{slide.description}</p>}</div>
           {slide.summary && <><div className="summary-metrics">{slide.summary.map((stat) => <div className="summary-metric" key={stat.label}><small>{stat.label}</small><strong>{stat.value}</strong></div>)}</div><p className="summary-note">{slide.description}</p></>}
