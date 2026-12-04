@@ -199,6 +199,32 @@ export default function StoryExperience({ data, onClose }: Props) {
     image.src = imageUrl;
   };
 
+  const shareSummary = async () => {
+    const top = data.projects[0];
+    const busiest = data.monthlyActivity.reduce((best, item) => item.deployments > best.deployments ? item : best, data.monthlyActivity[0] || { month: "—", deployments: 0 });
+    const shareText = [
+      `My ${data.year} on Vercel — Vercel Wrapped`,
+      `${fmt(data.totals.deployments)} deployments · ${fmt(data.totals.projects)} projects`,
+      `Top project: ${top?.name || "—"} · Peak month: ${busiest.month || "—"}`,
+      `Built by @${data.user.username}`,
+    ].join("\\n");
+    const shareData = { title: "My Vercel Wrapped", text: shareText, url: window.location.origin };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareText + "\\n" + window.location.origin);
+        window.alert("Your Vercel Wrapped summary was copied. You can now paste and share it.");
+      } else {
+        window.prompt("Copy your Vercel Wrapped summary:", shareText + "\\n" + window.location.origin);
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name !== "AbortError") {
+        window.prompt("Copy your Vercel Wrapped summary:", shareText + "\\n" + window.location.origin);
+      }
+    }
+  };
+
   const downloadCard = (targetIndex: number) => {
     const item = styleSlide(slides[targetIndex], targetIndex);
     const width = exportWidth, height = exportHeight;
@@ -276,30 +302,30 @@ export default function StoryExperience({ data, onClose }: Props) {
     if (cardStyle === "og") {
       body = `<rect x="${margin*.7}" y="${height*.2}" width="${width-margin*1.4}" height="${height*.64}" rx="${unit*.035}" fill="${c.panel}" stroke="#ffffff" stroke-opacity=".09"/>` +
         text(item.eyebrow, margin*1.25, height*.31, unit*.018, c.muted, 700) +
-        titleMarkup(margin*1.25, height*.40, unit*.052, "#ffffff", unit*.061) +
+        titleMarkup(margin*1.25, height*.40, fittedTitleSize, "#ffffff", fittedTitleSize*1.12) +
         text(item.metric, margin*1.25, height*.68, unit*.13, c.accent, 800) +
-        descMarkup(margin*1.25, height*.76, unit*.016);
+        descMarkup(margin*1.25, height*.76, fittedDescriptionSize);
     } else if (cardStyle === "bento") {
       body = `<rect x="${margin*.7}" y="${height*.19}" width="${width-margin*1.4}" height="${height*.65}" rx="${unit*.03}" fill="${c.panel}"/>` +
         `<rect x="${margin*.7}" y="${height*.19}" width="${(width-margin*1.4)*.58}" height="${height*.65}" rx="${unit*.03}" fill="${c.accent}" fill-opacity=".09"/>` +
         text(item.eyebrow, margin*1.2, height*.29, unit*.016, c.muted, 700) +
-        titleMarkup(margin*1.2, height*.39, unit*.045, "#ffffff", unit*.052) +
+        titleMarkup(margin*1.2, height*.39, Math.min(unit*.045, fittedTitleSize), "#ffffff", Math.min(unit*.045, fittedTitleSize)*1.12) +
         text(item.metric, margin*1.2, height*.67, unit*.12, c.accent, 800) +
         `<line x1="${width*.69}" y1="${height*.27}" x2="${width*.69}" y2="${height*.75}" stroke="#ffffff" stroke-opacity=".12"/>` +
-        descMarkup(width*.73, height*.39, unit*.016);
+        descMarkup(width*.73, height*.39, fittedDescriptionSize);
     } else if (cardStyle === "headline") {
       body = `<circle cx="${width*.84}" cy="${height*.34}" r="${unit*.25}" fill="${c.accent}" opacity=".08"/>` +
         text(item.eyebrow, margin, height*.28, unit*.018, c.muted, 700) +
-        titleMarkup(margin, height*.40, unit*.065, "#ffffff", unit*.073) +
+        titleMarkup(margin, height*.40, Math.min(unit*.065, fittedTitleSize*1.18), "#ffffff", Math.min(unit*.065, fittedTitleSize*1.18)*1.1) +
         text(item.metric, margin, height*.70, unit*.16, c.accent, 800) +
-        descMarkup(margin, height*.79, unit*.016);
+        descMarkup(margin, height*.79, fittedDescriptionSize);
     } else {
       body = `<rect x="0" y="${height*.61}" width="${width}" height="${height*.39}" fill="${c.accent}"/>` +
         `<circle cx="${width*.83}" cy="${height*.22}" r="${unit*.34}" fill="${c.accent}" opacity=".11"/>` +
         text(item.eyebrow, margin, height*.25, unit*.018, c.accent, 700) +
-        titleMarkup(margin, height*.38, unit*.061, "#ffffff", unit*.068) +
+        titleMarkup(margin, height*.38, Math.min(unit*.061, fittedTitleSize*1.15), "#ffffff", Math.min(unit*.061, fittedTitleSize*1.15)*1.1) +
         text(item.metric, margin, height*.75, unit*.15, c.bg, 800) +
-        descriptionLines.map((line, i) => text(line, margin, height*.83 + i*unit*.021, unit*.016, c.bg, 600)).join("");
+        descriptionLines.map((line, i) => text(line, margin, height*.83 + i*unit*.021, fittedDescriptionSize, c.bg, 600)).join("");
     }
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${c.bg}"/><circle cx="${width*.86}" cy="${height*.13}" r="${unit*.34}" fill="${c.accent}" opacity=".055"/>${top}${body}${bottom}</svg>`;
     saveArtwork(svg, "vercel-wrapped-" + data.year + "-" + cardStyle + "-" + layout + "-" + String(targetIndex + 1).padStart(2, "0"));
@@ -328,7 +354,7 @@ export default function StoryExperience({ data, onClose }: Props) {
       <div className="studio-field"><label>2. CARD DESIGN</label><div className="studio-options studio-presets">{([{key:"og",label:"OG · Glass"},{key:"bento",label:"Bento"},{key:"headline",label:"Headline"},{key:"poster",label:"Poster"}] as {key:CardStyle;label:string}[]).map((item) => <button key={item.key} className={cardStyle === item.key ? "selected" : ""} onClick={() => setCardStyle(item.key)}>{item.label}</button>)}</div><p className="studio-hint">Each design changes the card layout, headline and supporting copy.</p></div>
       <div className="studio-field"><label>3. LOOK & FEEL</label><div className="theme-picker">{(["lime","violet","blue","sunset","mono"] as Theme[]).map((key) => <button key={key} aria-label={key + " theme"} title={key} className={`${key} ${theme === key ? "selected" : ""}`} onClick={() => setTheme(key)}><span /></button>)}</div></div>
       <div className="studio-field"><label>4. FILE TYPE</label><div className="format-picker">{(["png","jpg","svg"] as ExportFormat[]).map((format) => <button key={format} className={exportFormat === format ? "selected" : ""} onClick={() => setExportFormat(format)}>{format.toUpperCase()}</button>)}</div><p className="studio-hint">PNG for crisp graphics · JPG for smaller files · SVG for scalable vector artwork</p></div>
-      <div className="studio-downloads"><button className="studio-primary" onClick={() => downloadCard(summaryIndex)}><span>Download final summary card</span><small>All 10 story moments · one shareable image</small><b>↓</b></button><button className="studio-secondary" onClick={() => setIndex(summaryIndex)}>Preview final card <span>↗</span></button></div>
+      <div className="studio-downloads"><button className="studio-primary" onClick={() => downloadCard(summaryIndex)}><span>Download final summary card</span><small>All 10 story moments · one shareable image</small><b>↓</b></button><button className="studio-secondary" onClick={() => setIndex(summaryIndex)}>Preview final card <span>↗</span></button><button className="studio-share" onClick={shareSummary} aria-label="Share your Vercel Wrapped summary"><span aria-hidden="true">↗</span> Share your Wrapped</button></div>
       <div className="studio-navigation"><label>STORY CONTROLS</label><div><button onClick={() => setIndex(0)}>First slide</button><button onClick={() => setIndex(slides.length - 1)}>Final slide</button></div></div>
       <p className="studio-note">Tip: use the arrow keys, swipe, or the buttons under the preview to move through your recap.</p>
     </aside>
