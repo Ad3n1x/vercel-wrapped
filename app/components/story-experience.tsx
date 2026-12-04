@@ -268,9 +268,13 @@ export default function StoryExperience({ data, onClose }: Props) {
       const cols = width / height > 1.25 ? 3 : 2;
       const rows = Math.ceil(stats.length / cols);
       const gridX = margin;
-      const gridY = height * .47;
+      const posterTitleSize = Math.min(unit * .047, (width * .78) / (Math.max(1, ...titleLines.map((line) => line.length)) * .64));
+      const posterTitleGap = posterTitleSize * 1.08;
+      const posterTitleY = height * .305;
+      const posterMetaY = posterTitleY + titleLines.length * posterTitleGap + unit * .018;
+      const gridY = cardStyle === "poster" ? Math.max(height * .55, posterMetaY + descriptionLines.length * unit * .015 + unit * .025) : height * .47;
       const gridW = width - margin * 2;
-      const gridH = height * .36;
+      const gridH = cardStyle === "poster" ? Math.max(height * .18, height * .89 - gridY) : height * .36;
       const gap = unit * .018;
       const cellW = (gridW - gap * (cols - 1)) / cols;
       const cellH = (gridH - gap * (rows - 1)) / rows;
@@ -286,16 +290,18 @@ export default function StoryExperience({ data, onClose }: Props) {
         const tile = cardStyle === "headline"
           ? `<line x1="${x}" y1="${y + cellH}" x2="${x + cellW}" y2="${y + cellH}" stroke="${c.accent}" stroke-opacity=".42" stroke-width="${unit*.002}"/>`
           : `<rect x="${x}" y="${y}" width="${cellW}" height="${cellH}" rx="${unit*.014}" fill="${fill}" fill-opacity="${isPoster ? ".16" : ".94"}" stroke="${isPoster ? c.bg : "#ffffff"}" stroke-opacity="${isPoster ? ".18" : ".08"}"/>`;
-        return tile + text(stat.label, x + unit*.018, y + cellH*.37, unit*.013, labelFill, 700) +
-          text(stat.value, x + unit*.018, y + cellH*.72, unit*(stat.value.length > 11 ? .027 : .039), valueFill, 800);
+        const labelSize = isPoster ? Math.min(unit * .013, (cellW * .82) / (Math.max(1, stat.label.length) * .58)) : unit * .013;
+        const valueSize = isPoster ? Math.min(unit * (stat.value.length > 11 ? .027 : .039), (cellW * .82) / (Math.max(1, stat.value.length) * .62)) : unit * (stat.value.length > 11 ? .027 : .039);
+        return tile + text(stat.label, x + unit*.018, y + cellH*.37, labelSize, labelFill, 700) +
+          text(stat.value, x + unit*.018, y + cellH*.72, valueSize, valueFill, 800);
       }).join("");
       let summaryBackdrop = "";
       if (cardStyle === "og") summaryBackdrop = `<rect x="${margin*.65}" y="${height*.17}" width="${width-margin*1.3}" height="${height*.69}" rx="${unit*.035}" fill="${c.panel}" stroke="#ffffff" stroke-opacity=".1"/>`;
       if (cardStyle === "bento") summaryBackdrop = `<rect x="${margin*.65}" y="${height*.17}" width="${width-margin*1.3}" height="${height*.69}" rx="${unit*.035}" fill="${c.panel}"/><rect x="${margin*.65}" y="${height*.17}" width="${(width-margin*1.3)*.42}" height="${height*.69}" rx="${unit*.035}" fill="${c.accent}" fill-opacity=".07"/>`;
       if (cardStyle === "poster") summaryBackdrop = `<rect x="0" y="${height*.43}" width="${width}" height="${height*.46}" fill="#111318"/>`;
       const summaryHeading = text(item.eyebrow, margin, height*.245, unit*.016, cardStyle === "poster" ? "#ffffff" : c.muted, 700);
-      const summaryTitle = titleMarkup(margin, height*.325, unit*(cardStyle === "headline" ? .061 : .047), "#ffffff", unit*.054);
-      const summaryMeta = cardStyle === "poster" ? descriptionLines.map((line, i) => text(line, margin, height*.425 + i*unit*.015, unit*.010, "#ffffff")).join("") : descMarkup(margin, height*.425, unit*.010);
+      const summaryTitle = cardStyle === "poster" ? titleMarkup(margin, posterTitleY, posterTitleSize, "#ffffff", posterTitleGap) : titleMarkup(margin, height*.325, unit*(cardStyle === "headline" ? .061 : .047), "#ffffff", unit*.054);
+      const summaryMeta = cardStyle === "poster" ? descriptionLines.map((line, i) => text(line, margin, posterMetaY + i*unit*.015, Math.min(unit*.010, (width*.82) / (Math.max(1, ...descriptionLines.map((line) => line.length))*.58)), "#ffffff")).join("") : descMarkup(margin, height*.425, unit*.010);
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${c.bg}"/><circle cx="${width*.86}" cy="${height*.13}" r="${unit*.34}" fill="${c.accent}" opacity=".055"/>${top}${summaryBackdrop}${summaryHeading}${summaryTitle}${summaryMeta}${grid}${text(item.footer, margin, height*.94, unit*.013, cardStyle === "poster" ? "#ffffff" : c.muted, 600)}</svg>`;
       saveArtwork(svg, "vercel-wrapped-" + data.year + "-final-summary-" + cardStyle + "-" + layout);
       return;
