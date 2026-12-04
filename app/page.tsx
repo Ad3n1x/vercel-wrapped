@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
+import { useState as useStoryState } from "react";
+import StoryExperience from "./components/story-experience";
 
 type Summary = {
   year: number;
@@ -34,6 +36,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [integrationRequired, setIntegrationRequired] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -114,6 +117,8 @@ export default function Home() {
         </section>
       ) : (
         <section className="dashboard">
+          <div className="experience-toolbar"><div><span>YOUR RECAP, YOUR FORMAT</span><p>Explore your year as a story or create a share card.</p></div><button className="story-launch" onClick={() => setStoryOpen(true)}>Open story experience <span>↗</span></button></div>
+          {storyOpen && <StoryExperience data={data} onClose={() => setStoryOpen(false)} />}
           <div className="eyebrow"><b /> YOUR VERCEL WRAPPED · {year}</div>
           <div className="profile">
             {data.user.avatar && <img src={data.user.avatar} alt="" />}
