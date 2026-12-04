@@ -11,8 +11,9 @@ type ExchangeResponse = {
 function safeNextUrl(value: string | null, origin: string) {
   if (!value) return new URL("/?integration=connected", origin);
   try {
-    const candidate = new URL(value, "https://vercel.com");
-    if (candidate.protocol !== "https:" || (candidate.hostname !== "vercel.com" && !candidate.hostname.endsWith(".vercel.com"))) {
+    const candidate = new URL(value);
+    const isVercelHost = candidate.hostname === "vercel.com" || candidate.hostname.endsWith(".vercel.com");
+    if (candidate.protocol !== "https:" || !isVercelHost) {
       return new URL("/?integration=connected", origin);
     }
     return candidate;
@@ -21,20 +22,35 @@ function safeNextUrl(value: string | null, origin: string) {
   }
 }
 
+function redirectWithError(request: NextRequest, code: string) {
+  const response = NextResponse.redirect(new URL(`/?integration_error=${code}`, request.url));
+  response.cookies.set("vw_integration_state", "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 0,
+    path: "/",
+  });
+  return response;
+}
+
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const providerError = searchParams.get("error");
-  if (providerError) {
-    return NextResponse.redirect(new URL("/?integration_error=cancelled", request.url));
-  }
+  if (providerError) return redirectWithError(request, "cancelled");
 
   const code = searchParams.get("code");
+  const returnedState = searchParams.get("state");
+  const storedState = request.cookies.get("vw_integration_state")?.value;
   const clientId = process.env.VERCEL_INTEGRATION_CLIENT_ID;
   const clientSecret = process.env.VERCEL_INTEGRATION_CLIENT_SECRET;
   const redirectUri = process.env.VERCEL_INTEGRATION_REDIRECT_URI;
 
-  if (!code || !clientId || !clientSecret || !redirectUri) {
-    return NextResponse.redirect(new URL("/?integration_error=configuration", request.url));
+  if (!code || !returnedState || !storedState || returnedState !== storedState) {
+    return redirectWithError(request, "state");
+  }
+  if (!clientId || !clientSecret || !redirectUri) {
+    return redirectWithError(request, "configuration");
   }
 
   try {
@@ -53,11 +69,10 @@ export async function GET(request: NextRequest) {
     const result = (await exchange.json().catch(() => ({}))) as ExchangeResponse;
 
     if (!exchange.ok || !result.installation_id || !result.installation_id.startsWith("icfg_")) {
-      return NextResponse.redirect(new URL("/?integration_error=exchange", request.url));
+      return redirectWithError(request, "exchange");
     }
 
-    // New Vercel integrations use short-lived tokens. Keep only the installation
-    // identifier; the API route requests a fresh server-side token when needed.
+    // Keep the installation ID only. Request short-lived access tokens server-side as needed.
     const cookieValue = createIntegrationSessionCookieValue({
       installationId: result.installation_id,
       teamId: result.team_id || null,
@@ -71,8 +86,15 @@ export async function GET(request: NextRequest) {
       maxAge: integrationSessionCookie.maxAge,
       path: "/",
     });
+    response.cookies.set("vw_integration_state", "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 0,
+      path: "/",
+    });
     return response;
   } catch {
-    return NextResponse.redirect(new URL("/?integration_error=exchange", request.url));
+    return redirectWithError(request, "exchange");
   }
 }
