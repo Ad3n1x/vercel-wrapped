@@ -233,6 +233,7 @@ export default function StoryExperience({ data, onClose }: Props) {
       titleLines.map((line, i) => text(line, x, y + i * lineGap, size, fill, 700)).join("");
     const descMarkup = (x: number, y: number, size: number) =>
       descriptionLines.map((line, i) => text(line, x, y + i * size * 1.5, size, c.muted)).join("");
+    const top = text(item.kicker, margin, height * .09, unit * .018, c.accent, 700);
     if (item.summary) {
       const stats = item.summary;
       const cols = width / height > 1.25 ? 3 : 2;
@@ -265,12 +266,11 @@ export default function StoryExperience({ data, onClose }: Props) {
       if (cardStyle === "poster") summaryBackdrop = `<rect x="0" y="${height*.43}" width="${width}" height="${height*.46}" fill="${c.accent}"/>`;
       const summaryHeading = text(item.eyebrow, margin, height*.245, unit*.016, cardStyle === "poster" ? c.accent : c.muted, 700);
       const summaryTitle = titleMarkup(margin, height*.325, unit*(cardStyle === "headline" ? .061 : .047), "#ffffff", unit*.054);
-      const summaryMeta = text(item.description, margin, height*.425, unit*.012, c.muted, 500);
+      const summaryMeta = descMarkup(margin, height*.425, unit*.010);
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${c.bg}"/><circle cx="${width*.86}" cy="${height*.13}" r="${unit*.34}" fill="${c.accent}" opacity=".055"/>${top}${summaryBackdrop}${summaryHeading}${summaryTitle}${summaryMeta}${grid}${text(item.footer, margin, height*.94, unit*.013, cardStyle === "poster" ? c.bg : c.muted, 600)}</svg>`;
       saveArtwork(svg, "vercel-wrapped-" + data.year + "-final-summary-" + cardStyle + "-" + layout);
       return;
     }
-    const top = text(item.kicker, margin, height * .09, unit * .018, c.accent, 700);
     const bottom = `${text("VERCEL WRAPPED · " + data.year, margin, height * .94, unit * .014, c.muted, 600)}${text(String(targetIndex + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0"), width - margin, height * .94, unit * .014, c.accent, 600, "end")}`;
     let body = "";
     if (cardStyle === "og") {
