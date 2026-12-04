@@ -229,8 +229,44 @@ export default function StoryExperience({ data, onClose }: Props) {
 
   const downloadCard = async (targetIndex: number) => {
     const exportArtwork = async () => {
-      const node = artworkRef.current;
-      if (!node) return;
+      const preview = artworkRef.current;
+      const artwork = preview?.querySelector<HTMLElement>(".story-art");
+      if (!preview || !artwork) return;
+      const exportRoot = document.createElement("div");
+      exportRoot.className = "story-stage";
+      exportRoot.dataset.layout = layout;
+      exportRoot.dataset.design = cardStyle;
+      Object.assign(exportRoot.style, {
+        position: "fixed",
+        left: "-100000px",
+        top: "0",
+        width: `${exportWidth}px`,
+        height: `${exportHeight}px`,
+        minWidth: `${exportWidth}px`,
+        minHeight: `${exportHeight}px`,
+        maxWidth: "none",
+        maxHeight: "none",
+        aspectRatio: `${exportWidth} / ${exportHeight}`,
+        containerType: "size",
+        overflow: "hidden",
+        border: "0",
+        borderRadius: "0",
+        boxShadow: "none",
+        backgroundColor: theme === "mono" ? "#111318" : theme === "violet" ? "#171321" : theme === "blue" ? "#101923" : theme === "sunset" ? "#211611" : "#10150f",
+      });
+      const artworkClone = artwork.cloneNode(true) as HTMLElement;
+      Object.assign(artworkClone.style, {
+        width: "100%",
+        height: "100%",
+        minWidth: "0",
+        minHeight: "0",
+        maxWidth: "none",
+        maxHeight: "none",
+        margin: "0",
+        transform: "none",
+      });
+      exportRoot.appendChild(artworkClone);
+      document.body.appendChild(exportRoot);
       try {
         if (document.fonts?.ready) await document.fonts.ready;
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -243,19 +279,22 @@ export default function StoryExperience({ data, onClose }: Props) {
           style: {
             width: `${exportWidth}px`,
             height: `${exportHeight}px`,
+            minWidth: `${exportWidth}px`,
+            minHeight: `${exportHeight}px`,
             maxWidth: "none",
             maxHeight: "none",
             border: "0",
             borderRadius: "0",
             boxShadow: "none",
             overflow: "hidden",
+            containerType: "size",
           },
           backgroundColor: theme === "mono" ? "#111318" : theme === "violet" ? "#171321" : theme === "blue" ? "#101923" : theme === "sunset" ? "#211611" : "#10150f",
           cacheBust: true,
         };
         const filename = "vercel-wrapped-" + data.year + "-" + cardStyle + "-" + layout + "-" + String(targetIndex + 1).padStart(2, "0");
         if (exportFormat === "svg") {
-          const svgUrl = await toSvg(node, options);
+          const svgUrl = await toSvg(exportRoot, options);
           const link = document.createElement("a");
           link.href = svgUrl;
           link.download = filename + ".svg";
@@ -264,7 +303,7 @@ export default function StoryExperience({ data, onClose }: Props) {
           link.remove();
           return;
         }
-        const dataUrl = exportFormat === "jpg" ? await toJpeg(node, { ...options, quality: .96 }) : await toPng(node, options);
+        const dataUrl = exportFormat === "jpg" ? await toJpeg(exportRoot, { ...options, quality: .96 }) : await toPng(exportRoot, options);
         const link = document.createElement("a");
         link.href = dataUrl;
         link.download = filename + "." + exportFormat;
@@ -272,7 +311,9 @@ export default function StoryExperience({ data, onClose }: Props) {
         link.click();
         link.remove();
       } catch (error) {
-        console.error("Unable to export the exact story preview", error);
+        console.error("Unable to export the complete story canvas", error);
+      } finally {
+        exportRoot.remove();
       }
     };
     if (index !== targetIndex) {
