@@ -238,8 +238,10 @@ export default function StoryExperience({ data, onClose }: Props) {
       exportRoot.dataset.design = cardStyle;
       Object.assign(exportRoot.style, {
         position: "fixed",
-        left: "-100000px",
+        left: "0",
         top: "0",
+        zIndex: "2147483647",
+        display: "block",
         width: `${exportWidth}px`,
         height: `${exportHeight}px`,
         minWidth: `${exportWidth}px`,
@@ -253,6 +255,7 @@ export default function StoryExperience({ data, onClose }: Props) {
         borderRadius: "0",
         boxShadow: "none",
         backgroundColor: theme === "mono" ? "#111318" : theme === "violet" ? "#171321" : theme === "blue" ? "#101923" : theme === "sunset" ? "#211611" : "#10150f",
+        pointerEvents: "none",
       });
       const artworkClone = artwork.cloneNode(true) as HTMLElement;
       Object.assign(artworkClone.style, {
