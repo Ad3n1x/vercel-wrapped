@@ -1,12 +1,31 @@
 # Vercel Wrapped
 
-A personal year-in-review for Vercel projects and deployments.
+A personal, read-only year-in-review for Vercel projects and deployments.
 
-## Setup
+## Stack
+- Next.js 15 App Router
+- Sign in with Vercel (OAuth 2.0 / OpenID Connect)
+- Vercel REST API for project and deployment statistics
 
-1. Import this repository into Vercel.
-2. Create a Vercel OAuth integration and configure its callback URL as `https://YOUR_DOMAIN/api/auth/callback`.
-3. Add `VERCEL_CLIENT_ID`, `VERCEL_CLIENT_SECRET`, `NEXT_PUBLIC_APP_URL`, and `VERCEL_REDIRECT_URI` to Vercel Environment Variables.
-4. Deploy.
+## Local setup
+1. Create a Vercel App in your Vercel account settings.
+2. Configure the callback URL as `http://localhost:3000/api/auth/callback`.
+3. Enable the `openid`, `profile`, `email`, and `offline_access` scopes.
+4. If your Vercel App has API permissions available, grant **read-only Projects** and **read-only Deployments** access. Those API permissions are currently documented as private beta.
+5. Copy `.env.example` to `.env.local` and add the App client ID and secret.
+6. Run `npm install` then `npm run dev`.
 
-The app requests read-only account data and keeps the OAuth access token in an HTTP-only cookie. The current recap queries up to 100 deployments from 2026 onward; pagination and additional historical breakdowns are planned.
+## Production environment variables
+Add these to the Vercel project:
+
+- `VERCEL_CLIENT_ID` — Vercel App client ID
+- `VERCEL_CLIENT_SECRET` — Vercel App client secret (keep server-side)
+- `VERCEL_REDIRECT_URI` — `https://vercel-wrapped-github.vercel.app/api/auth/callback`
+
+The callback URL must also be registered in the Vercel App settings exactly as shown. The app uses PKCE, state and nonce validation, HTTP-only cookies, and read-only API requests.
+
+## Data coverage
+The recap uses the current calendar year and paginates deployment history in batches. Project listing is capped at the Vercel API's 100-project page in this MVP. Data availability depends on the permissions the signed-in user grants.
+
+## Deploy
+Push to `main`; the connected Vercel project deploys automatically.
