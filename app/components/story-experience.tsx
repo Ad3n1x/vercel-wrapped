@@ -230,12 +230,12 @@ export default function StoryExperience({ data, onClose }: Props) {
   const downloadCard = async (targetIndex: number) => {
     const exportArtwork = async () => {
       const preview = artworkRef.current;
-      const artwork = preview?.querySelector<HTMLElement>(".story-art");
-      if (!preview || !artwork) return;
-      const exportRoot = document.createElement("div");
-      exportRoot.className = "story-stage";
-      exportRoot.dataset.layout = layout;
-      exportRoot.dataset.design = cardStyle;
+      if (!preview) return;
+
+      // Export the complete, already-rendered card stage. This keeps the same
+      // wrapper, data attributes, container-query context and child artwork
+      // that the user sees in the preview.
+      const exportRoot = preview.cloneNode(true) as HTMLDivElement;
       Object.assign(exportRoot.style, {
         position: "fixed",
         left: "0",
@@ -254,21 +254,27 @@ export default function StoryExperience({ data, onClose }: Props) {
         border: "0",
         borderRadius: "0",
         boxShadow: "none",
+        transform: "none",
+        animation: "none",
+        transition: "none",
         backgroundColor: theme === "mono" ? "#111318" : theme === "violet" ? "#171321" : theme === "blue" ? "#101923" : theme === "sunset" ? "#211611" : "#10150f",
         pointerEvents: "none",
       });
-      const artworkClone = artwork.cloneNode(true) as HTMLElement;
-      Object.assign(artworkClone.style, {
-        width: "100%",
-        height: "100%",
-        minWidth: "0",
-        minHeight: "0",
-        maxWidth: "none",
-        maxHeight: "none",
-        margin: "0",
-        transform: "none",
-      });
-      exportRoot.appendChild(artworkClone);
+      const artwork = exportRoot.querySelector<HTMLElement>(".story-art");
+      if (artwork) {
+        Object.assign(artwork.style, {
+          width: "100%",
+          height: "100%",
+          minWidth: "0",
+          minHeight: "0",
+          maxWidth: "none",
+          maxHeight: "none",
+          margin: "0",
+          transform: "none",
+          animation: "none",
+          transition: "none",
+        });
+      }
       document.body.appendChild(exportRoot);
       try {
         if (document.fonts?.ready) await document.fonts.ready;
@@ -291,22 +297,24 @@ export default function StoryExperience({ data, onClose }: Props) {
             boxShadow: "none",
             overflow: "hidden",
             containerType: "size",
+            transform: "none",
+            animation: "none",
           },
           backgroundColor: theme === "mono" ? "#111318" : theme === "violet" ? "#171321" : theme === "blue" ? "#101923" : theme === "sunset" ? "#211611" : "#10150f",
           cacheBust: true,
         };
         const filename = "vercel-wrapped-" + data.year + "-" + cardStyle + "-" + layout + "-" + String(targetIndex + 1).padStart(2, "0");
+        let dataUrl: string;
         if (exportFormat === "svg") {
-          const svgUrl = await toSvg(exportRoot, options);
-          const link = document.createElement("a");
-          link.href = svgUrl;
-          link.download = filename + ".svg";
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          return;
+          dataUrl = await toSvg(exportRoot, options);
+        } else if (exportFormat === "jpg") {
+          dataUrl = await toJpeg(exportRoot, { ...options, quality: .96 });
+        } else {
+          dataUrl = await toPng(exportRoot, options);
         }
-        const dataUrl = exportFormat === "jpg" ? await toJpeg(exportRoot, { ...options, quality: .96 }) : await toPng(exportRoot, options);
+        if (!dataUrl || dataUrl.length < 1000) {
+          throw new Error("The card renderer returned an empty image. Please try again.");
+        }
         const link = document.createElement("a");
         link.href = dataUrl;
         link.download = filename + "." + exportFormat;
@@ -315,6 +323,7 @@ export default function StoryExperience({ data, onClose }: Props) {
         link.remove();
       } catch (error) {
         console.error("Unable to export the complete story canvas", error);
+        window.alert("The card could not be exported. Please try again after the preview finishes loading.");
       } finally {
         exportRoot.remove();
       }
