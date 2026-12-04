@@ -290,7 +290,7 @@ export default function StoryExperience({ data, onClose }: Props) {
         <div className={`story-art theme-${theme} card-${cardStyle} ${slide.summary ? "has-summary" : ""}`}>
           <div className="story-kicker">{slide.kicker}</div>
           <div className={`story-copy ${slide.summary ? "has-summary-copy" : ""}`}><small>{slide.eyebrow}</small><h2>{slide.title.split(/(<em>.*?<\/em>)/g).map((part, partIndex) => part.startsWith("<em>") ? <em key={partIndex}>{part.slice(4, -5)}</em> : part)}</h2><div className="story-metric">{slide.metric}</div>{!slide.summary && <p>{slide.description}</p>}</div>
-          {slide.summary && <><div className="summary-metrics">{slide.summary.map((stat) => <div className="summary-metric" key={stat.label}><small>{stat.label}</small><strong>{stat.value}</strong></div>)}</div><p className="summary-note">{slide.description}</p></>}
+          {slide.summary && <><div className="summary-metrics">{slide.summary.map((stat) => <div className="summary-metric" key={stat.label}><small>{stat.label}</small><strong>{stat.value}</strong></div>)}</div><p className="summary-note">{slide.description}</p><a className="summary-site-link" href="https://vercel-wrapped-github.app" target="_blank" rel="noreferrer">vercel-wrapped-github.app ↗</a></>}
           <div className="story-footer"><span>VERCEL WRAPPED · {data.year}</span><span>{String(index + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</span></div>
         </div>
       </div>
