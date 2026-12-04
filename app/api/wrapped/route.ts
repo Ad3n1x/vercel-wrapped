@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { readIntegrationSessionCookieValue, requestIntegrationAccessToken, integrationSessionCookie } from "@/lib/vercel-integration";
 
 type VercelDeployment = {
   name?: string;
@@ -19,31 +20,58 @@ async function getJson(url: string, token: string, method: "GET" | "POST" = "GET
   return { response, data };
 }
 
+function addTeamId(url: string, teamId: string | null) {
+  const target = new URL(url);
+  if (teamId) target.searchParams.set("teamId", teamId);
+  return target.toString();
+}
+
 export async function GET(request: NextRequest) {
-  const token = request.cookies.get("vw_access_token")?.value;
-  if (!token) {
-    return NextResponse.json({ error: "Sign in to view your Wrapped." }, { status: 401 });
+  const identityToken = request.cookies.get("vw_access_token")?.value;
+  if (!identityToken) {
+    return NextResponse.json({ error: "Sign in with Vercel to view your Wrapped." }, { status: 401 });
+  }
+
+  const installation = readIntegrationSessionCookieValue(
+    request.cookies.get(integrationSessionCookie.name)?.value,
+  );
+  if (!installation) {
+    return NextResponse.json({
+      error: "Your Vercel identity is connected. Install Vercel Wrapped from the Vercel Integrations page to grant read-only project and deployment access.",
+      integrationRequired: true,
+    }, { status: 403 });
   }
 
   const base = "https://api.vercel.com";
-  const userResult = await getJson(`${base}/login/oauth/userinfo`, token, "POST");
+  const userResult = await getJson(`${base}/login/oauth/userinfo`, identityToken, "POST");
   if (!userResult.response.ok) {
     return NextResponse.json(
-      { error: "Your Vercel session expired or account access was not granted. Sign in again." },
+      { error: "Your Vercel sign-in expired. Sign in again to continue." },
       { status: 401 },
     );
   }
 
+  let integrationToken: string;
+  try {
+    integrationToken = await requestIntegrationAccessToken(installation.installationId);
+  } catch {
+    return NextResponse.json({
+      error: "Vercel could not authorise this integration installation. Reinstall Vercel Wrapped and approve its read-only permissions.",
+      integrationRequired: true,
+    }, { status: 403 });
+  }
+
   const user = userResult.data as {
-    name?: string; preferred_username?: string; picture?: string; email?: string;
+    sub?: string; name?: string; preferred_username?: string; picture?: string; email?: string;
   };
 
   const year = new Date().getUTCFullYear();
   const since = Date.UTC(year, 0, 1);
-  const projectsResult = await getJson(`${base}/v9/projects?limit=100`, token);
+  const projectsUrl = addTeamId(`${base}/v9/projects?limit=100`, installation.teamId);
+  const projectsResult = await getJson(projectsUrl, integrationToken);
   if (!projectsResult.response.ok) {
     return NextResponse.json({
-      error: "Vercel identity is connected, but project access is not enabled for this app. Enable read-only Projects and Deployments permissions in the Vercel App settings, then reconnect.",
+      error: "Project access was not granted to this integration. Enable read-only Projects access and approve the permission request in Vercel.",
     }, { status: 403 });
   }
 
@@ -53,10 +81,11 @@ export async function GET(request: NextRequest) {
   for (let page = 0; page < 20; page++) {
     const params = new URLSearchParams({ limit: "100", since: String(since) });
     if (until) params.set("until", String(until));
-    const result = await getJson(`${base}/v6/deployments?${params.toString()}`, token);
+    if (installation.teamId) params.set("teamId", installation.teamId);
+    const result = await getJson(`${base}/v6/deployments?${params.toString()}`, integrationToken);
     if (!result.response.ok) {
       return NextResponse.json({
-        error: "Vercel sign-in worked, but deployment access was not granted. Enable read-only Deployments permission in your Vercel App settings.",
+        error: "Deployment access was not granted to this integration. Enable read-only Deployments access and approve the permission request in Vercel.",
       }, { status: 403 });
     }
     const batch: VercelDeployment[] = Array.isArray(result.data.deployments) ? result.data.deployments : [];
