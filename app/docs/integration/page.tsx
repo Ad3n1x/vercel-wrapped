@@ -19,7 +19,7 @@ export default function IntegrationDocsPage() {
       </ol>
       <h2>Required integration settings</h2>
       <ul>
-        <li><strong>Integration Configuration:</strong> Read</li>
+        <li><strong>Integration Configuration:</strong> None required for the current flow</li>
         <li><strong>Projects:</strong> Read</li>
         <li><strong>Deployments:</strong> Read</li>
         <li><strong>Current User:</strong> None required for the current dashboard; identity comes from Sign in with Vercel.</li>
