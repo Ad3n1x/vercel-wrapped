@@ -10,6 +10,7 @@ type Summary = {
 
 const authErrors: Record<string, string> = {
   oauth_config: "Sign-in is not configured yet. The site owner needs to add the Vercel App credentials.",
+  oauth_provider: "Vercel rejected the sign-in request. The diagnostic details are shown below.",
   oauth_denied: "Vercel sign-in was cancelled. You can try again whenever you're ready.",
   oauth_invalid: "The sign-in request could not be verified. Please start again.",
   oauth_exchange: "Vercel could not complete sign-in. Please try again.",
@@ -22,8 +23,19 @@ export default function Home() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const code = new URLSearchParams(window.location.search).get("error");
-    if (code) setError(authErrors[code] || "Something went wrong. Please try again.");
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("error");
+    if (code) {
+      const baseMessage = authErrors[code] || "Something went wrong. Please try again.";
+      if (code === "oauth_provider") {
+        const providerCode = params.get("provider_error");
+        const providerDescription = params.get("provider_error_description");
+        const details = [providerCode, providerDescription].filter(Boolean).join(" — ");
+        setError(details ? baseMessage + " Provider response: " + details : baseMessage);
+      } else {
+        setError(baseMessage);
+      }
+    }
     fetch("/api/wrapped")
       .then(async (response) => {
         if (response.status === 401) return;
