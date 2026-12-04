@@ -796,3 +796,7 @@ button,input,select,textarea{font:inherit}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+.shell > footer .footer-create-link{color:var(--lime);text-decoration:none;font-size:9px;letter-spacing:.04em;white-space:nowrap;transition:color .2s ease}
+.shell > footer .footer-create-link:hover{color:#fff;text-decoration:underline}
+@media(max-width:700px){.shell > footer{flex-wrap:wrap;align-items:center}.shell > footer .footer-create-link{flex-basis:100%;padding-top:5px}}
