@@ -21,7 +21,6 @@ export async function GET(request: NextRequest) {
   authorization.searchParams.set("client_id", clientId);
   authorization.searchParams.set("redirect_uri", redirectUri);
   authorization.searchParams.set("response_type", "code");
-  authorization.searchParams.set("response_mode", "query");
   authorization.searchParams.set("scope", "openid profile email offline_access");
   authorization.searchParams.set("state", state);
   authorization.searchParams.set("nonce", nonce);
