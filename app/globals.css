@@ -811,3 +811,83 @@ button,input,select,textarea{font:inherit}
 /* Printed destination on the final downloadable summary card. */
 .story-art.has-summary .summary-site-link{position:relative;z-index:1;display:block;width:fit-content;max-width:100%;margin:0 0 1.5%;color:#c5f467;font:700 clamp(8px,.72cqh,12px) "DM Mono",monospace;letter-spacing:.035em;text-decoration:none;overflow-wrap:anywhere}
 .story-art.theme-violet.has-summary .summary-site-link{color:#b8a2ff}.story-art.theme-blue.has-summary .summary-site-link{color:#8ecbff}.story-art.theme-sunset.has-summary .summary-site-link{color:#ffad83}.story-art.theme-mono.has-summary .summary-site-link{color:#f1f2f4}
+
+
+/* Phone-first story workspace: keep the canvas proportional and make the full studio reachable. */
+@media(max-width:820px){
+  .story-overlay{
+    height:100dvh;
+    min-height:100dvh;
+    overflow-x:hidden;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto;
+    align-content:start;
+    justify-items:stretch;
+    padding:clamp(10px,3vw,18px);
+    gap:16px;
+  }
+  .story-main{
+    width:100%;
+    min-width:0;
+    justify-content:flex-start;
+    align-items:center;
+    gap:12px;
+  }
+  .story-topbar{width:100%;min-width:0;font-size:8px;letter-spacing:.06em}
+  .story-close{padding:8px 10px;font-size:10px;white-space:nowrap}
+  .story-stage{
+    height:min(46dvh,460px);
+    max-height:46dvh;
+    width:auto!important;
+    max-width:100%;
+    flex:none;
+    justify-self:center;
+  }
+  .story-stage[data-layout="square"]{
+    width:min(100%,44dvh)!important;
+    height:auto;
+    max-height:none;
+  }
+  .story-stage[data-layout="landscape"]{
+    width:100%!important;
+    height:auto;
+    max-height:none;
+  }
+  .story-stage[data-layout="print"]{
+    height:min(46dvh,460px);
+    width:auto!important;
+  }
+  .story-nav{width:100%;min-width:0;gap:7px}
+  .story-nav button{flex:0 0 auto;white-space:nowrap}
+  .story-progress{min-width:0}
+  .story-studio{
+    width:100%;
+    min-width:0;
+    max-width:none;
+    max-height:none;
+    overflow:visible;
+    align-self:stretch;
+    padding:clamp(14px,4vw,20px);
+    margin:0 auto;
+  }
+  .studio-downloads,.studio-field,.studio-navigation{min-width:0;width:100%}
+  .studio-downloads button{max-width:100%;overflow-wrap:anywhere}
+}
+@media(max-width:420px){
+  .story-overlay{padding:9px;gap:13px}
+  .story-stage{height:min(43dvh,390px);max-height:43dvh}
+  .story-stage[data-layout="square"]{width:min(100%,40dvh)!important}
+  .story-stage[data-layout="print"]{height:min(43dvh,390px)}
+  .story-nav button{padding:8px 9px;font-size:10px}
+  .story-studio{padding:13px;gap:13px}
+  .studio-presets{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .studio-presets button,.format-picker button{min-width:0;padding:9px 6px;font-size:9px}
+}
+@media(orientation:landscape) and (max-height:560px) and (max-width:820px){
+  .story-overlay{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}
+  .story-stage{height:min(58dvh,360px);max-height:58dvh}
+  .story-stage[data-layout="landscape"]{width:100%!important;height:auto;max-height:none}
+  .story-studio{max-height:none;overflow:visible}
+}
