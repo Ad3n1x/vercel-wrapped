@@ -1,14 +1,37 @@
-import { NextResponse } from "next/server";
-import { randomBytes } from "crypto";
-export async function GET() {
- const id=process.env.VERCEL_CLIENT_ID;
- if(!id) return NextResponse.json({error:"Vercel OAuth is not configured. Add VERCEL_CLIENT_ID and VERCEL_CLIENT_SECRET in Vercel project settings."},{status:503});
- const state=randomBytes(24).toString("hex");
- const url=new URL("https://vercel.com/integrations/new");
- url.searchParams.set("client_id",id);
- url.searchParams.set("redirect_uri",process.env.VERCEL_REDIRECT_URI || `${process.env.NEXT_PUBLIC_APP_URL}/api/auth/callback`);
- url.searchParams.set("state",state);
- const response=NextResponse.redirect(url);
- response.cookies.set("vw_oauth_state",state,{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",maxAge:600,path:"/"});
- return response;
+import { createHash, randomBytes } from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
+
+function randomString(length = 48) {
+  return randomBytes(length).toString("base64url");
+}
+
+export async function GET(request: NextRequest) {
+  const clientId = process.env.VERCEL_CLIENT_ID;
+  if (!clientId) {
+    return NextResponse.redirect(new URL("/?error=oauth_config", request.url));
+  }
+
+  const state = randomString();
+  const nonce = randomString();
+  const verifier = randomString(64);
+  const challenge = createHash("sha256").update(verifier).digest("base64url");
+  const redirectUri = process.env.VERCEL_REDIRECT_URI || new URL("/api/auth/callback", request.url).toString();
+
+  const authorization = new URL("https://vercel.com/oauth/authorize");
+  authorization.searchParams.set("client_id", clientId);
+  authorization.searchParams.set("redirect_uri", redirectUri);
+  authorization.searchParams.set("response_type", "code");
+  authorization.searchParams.set("response_mode", "query");
+  authorization.searchParams.set("scope", "openid profile email offline_access");
+  authorization.searchParams.set("state", state);
+  authorization.searchParams.set("nonce", nonce);
+  authorization.searchParams.set("code_challenge", challenge);
+  authorization.searchParams.set("code_challenge_method", "S256");
+
+  const response = NextResponse.redirect(authorization);
+  const cookieOptions = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, maxAge: 600, path: "/" };
+  response.cookies.set("vw_oauth_state", state, cookieOptions);
+  response.cookies.set("vw_oauth_nonce", nonce, cookieOptions);
+  response.cookies.set("vw_code_verifier", verifier, cookieOptions);
+  return response;
 }
