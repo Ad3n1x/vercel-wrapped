@@ -210,20 +210,51 @@ export default function StoryExperience({ data, onClose }: Props) {
       `Top project: ${top?.name || "—"} · Peak month: ${busiest.month || "—"}`,
       `Built by @${data.user.username}`,
     ].join("\\n");
-    const shareData = { title: "My Vercel Wrapped", text: shareText, url: window.location.origin };
+
     try {
-      if (navigator.share) {
+      // Share the actual final-card artwork, not a page URL.
+      if (index !== summaryIndex) {
+        setIndex(summaryIndex);
+        await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      }
+      if (document.fonts?.ready) await document.fonts.ready;
+      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      const preview = artworkRef.current;
+      if (!preview) throw new Error("The summary card is not ready.");
+      const rect = preview.getBoundingClientRect();
+      if (!rect.width || !rect.height) throw new Error("The summary card is not visible.");
+      const dataUrl = await toPng(preview, {
+        width: rect.width,
+        height: rect.height,
+        canvasWidth: exportWidth,
+        canvasHeight: exportHeight,
+        pixelRatio: 1,
+        backgroundColor: theme === "mono" ? "#111318" : theme === "violet" ? "#171321" : theme === "blue" ? "#101923" : theme === "sunset" ? "#211611" : "#10150f",
+        cacheBust: true,
+      });
+      const blob = await (await fetch(dataUrl)).blob();
+      const file = new File([blob], `vercel-wrapped-${data.year}-summary.png`, { type: "image/png" });
+      const shareData = { title: "My Vercel Wrapped", text: shareText, files: [file] };
+
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
         await navigator.share(shareData);
-      } else if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(shareText + "\\n" + window.location.origin);
-        window.alert("Your Vercel Wrapped summary was copied. You can now paste and share it.");
-      } else {
-        window.prompt("Copy your Vercel Wrapped summary:", shareText + "\\n" + window.location.origin);
+        return;
       }
+
+      // Browsers without image sharing still receive the image file, ready to attach.
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = file.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 2000);
+      window.alert("Your summary image has been downloaded. Attach it to your post or message to share it.");
     } catch (error) {
-      if (error instanceof Error && error.name !== "AbortError") {
-        window.prompt("Copy your Vercel Wrapped summary:", shareText + "\\n" + window.location.origin);
-      }
+      if (error instanceof Error && error.name === "AbortError") return;
+      console.error("Unable to share the Vercel Wrapped image", error);
+      window.alert("The summary image could not be prepared for sharing. Please try downloading the final card instead.");
     }
   };
 
