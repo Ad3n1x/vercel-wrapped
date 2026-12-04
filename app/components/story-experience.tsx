@@ -240,6 +240,16 @@ export default function StoryExperience({ data, onClose }: Props) {
           canvasWidth: exportWidth,
           canvasHeight: exportHeight,
           pixelRatio: 1,
+          style: {
+            width: `${exportWidth}px`,
+            height: `${exportHeight}px`,
+            maxWidth: "none",
+            maxHeight: "none",
+            border: "0",
+            borderRadius: "0",
+            boxShadow: "none",
+            overflow: "hidden",
+          },
           backgroundColor: theme === "mono" ? "#111318" : theme === "violet" ? "#171321" : theme === "blue" ? "#101923" : theme === "sunset" ? "#211611" : "#10150f",
           cacheBust: true,
         };
@@ -278,8 +288,8 @@ export default function StoryExperience({ data, onClose }: Props) {
   return <div className="story-overlay" role="dialog" aria-modal="true" aria-label="Vercel Wrapped story and layout studio">
     <div className="story-main">
       <div className="story-topbar"><span>VERCEL WRAPPED / {data.year}</span><button className="story-close" onClick={onClose}>Open dashboard ↗</button></div>
-      <div className="story-stage" data-layout={layout} data-design={cardStyle} style={{ aspectRatio: `${exportWidth} / ${exportHeight}`, width: `min(100%, calc(var(--stage-max-height) * ${exportWidth} / ${exportHeight}))` }} onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (touchStart.current === null) return; const delta = event.changedTouches[0].clientX - touchStart.current; if (Math.abs(delta) > 45) delta < 0 ? next() : previous(); touchStart.current = null; }}>
-        <div ref={artworkRef} className={`story-art theme-${theme} card-${cardStyle} ${slide.summary ? "has-summary" : ""}`}>
+      <div ref={artworkRef} className="story-stage" data-layout={layout} data-design={cardStyle} style={{ aspectRatio: `${exportWidth} / ${exportHeight}`, width: `min(100%, calc(var(--stage-max-height) * ${exportWidth} / ${exportHeight}))` }} onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (touchStart.current === null) return; const delta = event.changedTouches[0].clientX - touchStart.current; if (Math.abs(delta) > 45) delta < 0 ? next() : previous(); touchStart.current = null; }}>
+        <div className={`story-art theme-${theme} card-${cardStyle} ${slide.summary ? "has-summary" : ""}`}>
           <div className="story-kicker">{slide.kicker}</div>
           <div className={`story-copy ${slide.summary ? "has-summary-copy" : ""}`}><small>{slide.eyebrow}</small><h2>{slide.title.split(/(<em>.*?<\/em>)/g).map((part, partIndex) => part.startsWith("<em>") ? <em key={partIndex}>{part.slice(4, -5)}</em> : part)}</h2><div className="story-metric">{slide.metric}</div>{!slide.summary && <p>{slide.description}</p>}</div>
           {slide.summary && <><div className="summary-metrics">{slide.summary.map((stat) => <div className="summary-metric" key={stat.label}><small>{stat.label}</small><strong>{stat.value}</strong></div>)}</div><p className="summary-note">{slide.description}</p></>}
